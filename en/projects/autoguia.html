@@ -1,0 +1,263 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Autoguía — Purchase Recommender</title><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;1,300&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#111111;--ink2:#262626;--muted:#6b7280;--paper:#ffffff;--paper2:#f7f7f8;--accent:#111111;--accent2:#7a7a7a;--border:#e5e7eb;--white:#ffffff;--code-bg:#111827}
+html{scroll-behavior:smooth}
+body{font-family:"DM Sans",sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 2.2rem;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(17,17,17,.08);box-shadow:0 8px 24px rgba(17,17,17,.04)}
+.nav-logo{font-family:"Fraunces",serif;font-size:1.05rem;font-weight:300;color:var(--ink);text-decoration:none}
+.nav-back{font-size:.78rem;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:6px;transition:color .2s;letter-spacing:.04em}
+.nav-back:hover{color:#111}
+.container{max-width:960px;margin:0 auto;padding:0 2rem}
+.proj-hero{padding:9rem 2rem 5rem;background:linear-gradient(180deg,#111111 0%, #171717 100%);position:relative;overflow:hidden}
+.proj-hero::before{content:"";position:absolute;top:-100px;right:-100px;width:450px;height:450px;border-radius:50%;background:rgba(255,255,255,.04);pointer-events:none}
+.proj-hero::after{content:"";position:absolute;bottom:-60px;left:5%;width:250px;height:250px;border-radius:50%;background:rgba(255,255,255,.03);pointer-events:none}
+.proj-tag{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.72);margin-bottom:1rem;display:block;opacity:0;animation:fadeUp .7s ease .1s forwards;font-weight:700}
+.proj-title{font-family:"Fraunces",serif;font-size:clamp(2.4rem,5vw,4rem);font-weight:300;color:var(--white);line-height:1.1;margin-bottom:.9rem;opacity:0;animation:fadeUp .7s ease .22s forwards}
+.proj-title em{font-style:italic;color:rgba(255,255,255,.72)}
+.proj-subtitle{font-size:.95rem;color:rgba(255,255,255,.66);max-width:660px;line-height:1.9;margin-bottom:2rem;opacity:0;animation:fadeUp .7s ease .36s forwards}
+.proj-meta{display:flex;gap:2.5rem;flex-wrap:wrap;opacity:0;animation:fadeUp .7s ease .5s forwards;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.10)}
+.meta-item{display:flex;flex-direction:column;gap:3px}
+.meta-label{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.28)}
+.meta-value{font-size:.85rem;color:rgba(255,255,255,.82);font-weight:600}
+.proj-section{padding:4.5rem 2rem}
+.proj-section-alt{padding:4.5rem 2rem;background:var(--paper2)}
+
+.section-label{font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;color:#111;margin-bottom:.7rem}
+.section-title{font-family:"Fraunces",serif;font-size:clamp(1.6rem,3vw,2.2rem);font-weight:300;color:var(--ink);margin-bottom:1.2rem;line-height:1.2}
+
+.section-title em,.section-title-light em{font-style:italic;color:#7a7a7a}
+.prose{font-size:.91rem;color:var(--muted);line-height:1.85;margin-bottom:.9rem}
+
+.callout{border:1px solid rgba(17,17,17,.08);border-left:4px solid #111;background:#fff;padding:1.35rem 1.55rem;border-radius:16px;margin:1.5rem 0;box-shadow:0 10px 24px rgba(17,17,17,.04)}
+.callout-title{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#111;margin-bottom:.4rem;font-weight:600}
+.callout p{font-size:.88rem;color:var(--ink2);line-height:1.72}
+.callout-warn{border-left-color:#9ca3af}
+.callout-warn .callout-title{color:#6b7280}
+.callout-good{border-left-color:#111}
+.callout-good .callout-title{color:#111}
+
+.data-table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.85rem}
+.data-table th{background:var(--ink);color:rgba(255,255,255,.78);padding:.8rem 1rem;text-align:left;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+.data-table td{padding:.75rem 1rem;border-bottom:1px solid rgba(52,64,84,.08);color:var(--ink2)}
+.data-table tr:nth-child(even) td{background:rgba(0,0,0,.02)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:1.2rem 0}
+.tag{font-size:.68rem;padding:6px 11px;background:var(--paper);border:1px solid rgba(52,64,84,.08);color:var(--ink2);border-radius:999px;letter-spacing:.03em}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin:1.5rem 0}
+.feature{background:#fff;border:1px solid rgba(17,17,17,.08);padding:1.35rem;border-radius:18px;box-shadow:0 10px 24px rgba(17,17,17,.04)}
+.feature-icon{font-size:1.3rem;margin-bottom:.5rem}
+.feature-title{font-size:.86rem;font-weight:600;color:var(--ink);margin-bottom:.3rem}
+.feature-desc{font-size:.8rem;color:var(--muted);line-height:1.6}
+.flow-steps{display:flex;flex-direction:column;gap:1rem;margin:1.5rem 0}
+.flow-step{display:flex;gap:1.2rem;align-items:flex-start;background:#fff;border:1px solid rgba(17,17,17,.08);border-radius:18px;padding:1.15rem 1.3rem;box-shadow:0 10px 24px rgba(17,17,17,.04)}
+.step-num{font-family:"Fraunces",serif;font-size:1.5rem;font-weight:300;color:#9ca3af;line-height:1;flex-shrink:0;width:1.8rem}
+.step-body{}
+.step-title{font-size:.86rem;font-weight:600;color:var(--ink);margin-bottom:.25rem}
+.step-desc{font-size:.8rem;color:var(--muted);line-height:1.6}
+.logo-hero{display:flex;align-items:center;justify-content:center;background:#111;border:1px solid rgba(17,17,17,.08);border-radius:24px;padding:1.1rem 1.4rem;margin:1rem auto 1.7rem;max-width:780px;min-height:200px;box-shadow:0 14px 32px rgba(17,17,17,.08)}
+.logo-hero img{max-width:620px;width:100%;height:auto;display:block;object-fit:contain}
+.proj-footer-nav{padding:2.8rem 2rem;background:var(--ink);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.pfn-link{color:rgba(255,255,255,.45);text-decoration:none;font-size:.82rem;letter-spacing:.05em;transition:color .2s;display:flex;align-items:center;gap:5px}
+.pfn-link:hover{color:var(--accent2)}
+footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.04);padding:1.8rem 2rem;text-align:center}
+footer p{font-size:.72rem;color:rgba(255,255,255,.2);letter-spacing:.05em}
+.lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:999;align-items:center;justify-content:center;cursor:zoom-out}
+.lb.open{display:flex}.lb img{max-width:94vw;max-height:92vh;object-fit:contain;border-radius:4px}
+.lb-x{position:absolute;top:1.2rem;right:1.8rem;color:rgba(255,255,255,.55);font-size:2rem;cursor:pointer;line-height:1}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+.project-summary .feature-icon{
+  font-family:"DM Mono",monospace;
+  font-size:.72rem;
+  letter-spacing:.12em;
+  color:var(--accent);
+  background:rgba(178,106,69,.08);
+  border:1px solid rgba(178,106,69,.14);
+  width:34px;
+  height:34px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:999px;
+  margin-bottom:.8rem;
+}
+.project-summary .features{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:820px){.project-summary .features{grid-template-columns:1fr}}
+
+@media(max-width:720px){.proj-meta{gap:1.2rem}.container{padding:0 1.2rem}nav{padding:.8rem 1rem}}
+
+</style></head><body>
+<nav><a href="../index.html" class="nav-logo">IC</a><a href="../index.html" class="nav-back">← Back to portfolio</a></nav>
+
+<section class="proj-hero">
+  <div class="container">
+    <span class="proj-tag">Project 01 · Digital product · JavaScript · Personal finance</span>
+    <h1 class="proj-title">Autoguía<br><em>Purchase</em> Recommender</h1>
+    <p class="proj-subtitle">Recommendation web app to guide car purchases in Argentina according to budget, urgency, payment capacity and user preferences. It combines financial logic, market validation and user experience.</p>
+    <div class="proj-meta">
+      <div class="meta-item"><span class="meta-label">Technologies</span><span class="meta-value">HTML · CSS · JavaScript</span></div>
+      <div class="meta-item"><span class="meta-label">Type</span><span class="meta-value">Web App · Decision tool</span></div>
+      <div class="meta-item"><span class="meta-label">Period</span><span class="meta-value">2025 — 2026</span></div>
+      <div class="meta-item"><span class="meta-label">Status</span><span class="meta-value">In production</span></div>
+    </div>
+  </div>
+</section>
+
+
+
+<section class="proj-section-alt project-summary">
+  <div class="container">
+    <div class="section-label">Executive summary</div>
+    <h2 class="section-title">What it <em>solves</em></h2>
+    <div class="features reveal">
+      <div class="feature">
+        <div class="feature-icon">01</div>
+        <div class="feature-title">Problem</div>
+        <div class="feature-desc">Buying a car in Argentina means comparing used cars, new cars, savings plans, loans, changing prices and real payment capacity. For many users, the decision becomes confusing.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">02</div>
+        <div class="feature-title">Solution</div>
+        <div class="feature-desc">I designed a guided tool that captures the financial profile and type of vehicle sought, validates Argentine market constraints and recommends a concrete access path.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">03</div>
+        <div class="feature-title">Impact</div>
+        <div class="feature-desc">Autoguía turns a complex decision into a clear diagnosis, with alerts, next steps and an actionable recommendation based on the user’s real situation.</div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="proj-section">
+  <div class="container">
+    <div class="logo-hero reveal">
+      <img src="../../assets/img/autoguia-logo.png" alt="Autoguía logo">
+    </div>
+    <div class="section-label">Context</div>
+    <h2 class="section-title">The <em>problem</em></h2>
+    <p class="prose">In Argentina, buying a car involves financial, market and personal variables that constantly change: inflation, savings-plan installments, credit rates, new-car prices and used-car prices. Most users do not know where to start and end up deciding without comparable information.</p>
+    <p class="prose">Autoguía was created as a concrete tool to close that gap: a guided questionnaire that analyzes the user’s financial profile and vehicle preference to recommend the best possible access path.</p>
+    <div class="callout">
+      <div class="callout-title">Core design problem</div>
+      <p>The recommendation could not be generic. A user with a $25M budget cannot buy a new car today in Argentina; a system suggesting otherwise would immediately lose credibility. Real market-validation logic was required.</p>
+    </div>
+  </div>
+</section>
+
+<section class="proj-section">
+  <div class="container">
+    <div class="section-label">User flow</div>
+    <h2 class="section-title">How it <em>works</em></h2>
+    <div class="flow-steps reveal">
+      <div class="flow-step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Financial profile</div>
+          <div class="step-desc">The user enters income, current savings, monthly installment capacity, urgency and geographic area, with support for any Argentine city.</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Desired product</div>
+          <div class="step-desc">The system captures preference between new or used car, vehicle type, main use, market knowledge, brands in mind and consideration of Chinese brands.</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Valued attributes</div>
+          <div class="step-desc">Fuel type, transmission, seats and priority features such as range, technology, space and comfort. It complements the financial analysis to recommend what car to look for, not only how to buy it.</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">Recommendation engine</div>
+          <div class="step-desc">The algorithm weighs urgency, payment capacity, priorities (cost vs. convenience vs. speed) and market validation to assign one of the four options as the main recommendation.</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <div class="step-title">Executive diagnosis</div>
+          <div class="step-desc">The result shows positive signals, concrete alerts, the target car profile, suggested search area and actionable next steps.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="proj-section-alt">
+  <div class="container">
+    <div class="section-label">Technical decisions</div>
+    <h2 class="section-title">Recommendation <em>engine</em></h2>
+    <p class="prose">The heart of the product is the scoring algorithm that decides what option to recommend. Calibration was iterative: initial versions tended to recommend “save first” as a conservative default, which was not useful for users with real room for action.</p>
+    <div class="callout callout-warn">
+      <div class="callout-title">Responsible recalibration</div>
+      <p>The engine was adjusted to prioritize actionable alternatives when the user has reasonable room: car loan if there is urgency and payment capacity, savings plan if discipline is valued, conventional purchase if there is strong capital. The recommendation to wait is reserved for profiles with real over-indebtedness risk.</p>
+    </div>
+    <div class="features reveal">
+      <div class="feature"><div class="feature-icon">🇦🇷</div><div class="feature-title">Local market validation</div><div class="feature-desc">Reference new-car prices based on the Argentine market. It avoids recommending a new car when the budget is not enough.</div></div>
+      <div class="feature"><div class="feature-icon">📍</div><div class="feature-title">Expanded location selector</div><div class="feature-desc">Cities by province with an “Other city” option and manual field. No user is excluded because their city is not listed.</div></div>
+      <div class="feature"><div class="feature-icon">🎯</div><div class="feature-title">Action-oriented result</div><div class="feature-desc">The final diagnosis does not only say what to do: it includes what operation to look for, car profile, search area and concrete steps.</div></div>
+      <div class="feature"><div class="feature-icon">🔄</div><div class="feature-title">Continuous iteration</div><div class="feature-desc">Multiple documented calibration versions. Each adjustment responds to a real problem observed in the recommender behavior.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="proj-section">
+  <div class="container">
+    <div class="section-label">The 4 options</div>
+    <h2 class="section-title">What the system <em>recommends</em></h2>
+    <table class="data-table reveal">
+      <thead><tr><th>Option</th><th>When it dominates</th><th>Key advantage</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Savings plan</strong></td><td>Values saving discipline, low initial down payment and has no extreme urgency</td><td>Access to a new car with adjusted installments and lower initial capital required</td></tr>
+        <tr><td><strong>Car loan</strong></td><td>High urgency, good monthly payment capacity and stable employment</td><td>Immediate delivery, fixed installments in pesos (or UVA depending on the product)</td></tr>
+        <tr><td><strong>Save first</strong></td><td>Compromised payment capacity, low urgency and priority on avoiding debt</td><td>No financial cost; purchase happens when capital is ready</td></tr>
+        <tr><td><strong>Conventional purchase</strong></td><td>Strong initial capital, wants simplicity and does not need financing</td><td>No installment commitments, maximum negotiation flexibility</td></tr>
+      </tbody>
+    </table>
+    <p class="prose">The “save first” recommendation only dominates when the profile shows real over-indebtedness risk: compromised payment capacity, low urgency and priority on avoiding debt. It is not the default output.</p>
+  </div>
+</section>
+
+<section class="proj-section-alt">
+  <div class="container">
+    <div class="section-label">Learnings</div>
+    <h2 class="section-title">What I <em>learned</em></h2>
+    <p class="prose">Designing and building Autoguía was a practical product-design exercise for a specific market: Argentina 2026, with its own exchange-rate, interest-rate and automotive supply particularities. The technical part (HTML/CSS/JS) was the most straightforward; the real challenge was the algorithm design.</p>
+    <p class="prose">I learned that financial decision tools should be honest without being conservative by default. A system that always says “wait” does not help anyone. The goal was to provide the best possible recommendation given the user’s real profile, constraints and opportunities.</p>
+    <div class="callout callout-good">
+      <div class="callout-title">Direct impact</div>
+      <p>The platform is in production and close to being demo-ready. Each iteration of the recommendation engine came from observing cases where the output was not optimal and adjusting algorithm weights to improve recommendation accuracy.</p>
+    </div>
+    <div class="tags reveal">
+      <span class="tag">JavaScript</span>
+      <span class="tag">UX</span>
+      <span class="tag">Scoring algorithm</span>
+      <span class="tag">Personal finance</span>
+      <span class="tag">Argentine automotive market</span>
+      <span class="tag">Market validation</span>
+      <span class="tag">Responsive design</span>
+      <span class="tag">In production</span>
+    </div>
+  </div>
+</section>
+
+<div class="proj-footer-nav">
+  <a href="tecnodron.html" class="pfn-link">← TecnoDron</a>
+  <a href="../index.html" class="pfn-link">All projects</a>
+  <a href="politica-economica.html" class="pfn-link">Economic Policy →</a>
+</div>
+<footer><p>© 2026 Ignacio Joaquín Castro · Posadas, Argentina</p></footer>
+<div class="lb" id="lb" onclick="this.classList.remove('open')"><span class="lb-x">×</span><img id="lb-img" src="" alt=""></div>
+<script>
+document.querySelectorAll('.img-block img').forEach(img=>{img.addEventListener('click',e=>{e.stopPropagation();document.getElementById('lb-img').src=img.src;document.getElementById('lb').classList.add('open')})});
+const obs=new IntersectionObserver(entries=>entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),55*(i%5));obs.unobserve(e.target)}}),{threshold:.07});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+</script>
+</body></html>

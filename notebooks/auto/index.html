@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Plan de Ahorro vs Compra Directa — Ignacio Castro — Ignacio Castro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;1,300&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#0f1117;--ink2:#2a2d38;--muted:#6b7280;--paper:#faf9f6;--paper2:#f0ede6;--accent:#c9522a;--accent2:#e8a040;--border:#ddd8cc;--white:#fff;--code-bg:#1e2130}
+html{scroll-behavior:smooth}
+body{font-family:"DM Sans",sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;overflow-x:hidden}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:.9rem 2rem;display:flex;justify-content:space-between;align-items:center;background:rgba(250,249,246,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:"Fraunces",serif;font-size:1.05rem;font-weight:300;color:var(--ink);text-decoration:none}
+.nav-back{font-size:.78rem;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:6px;transition:color .2s;letter-spacing:.04em}
+.nav-back:hover{color:var(--accent)}
+.container{max-width:960px;margin:0 auto;padding:0 2rem}
+/* HERO */
+.proj-hero{padding:9rem 2rem 5rem;background:var(--ink);position:relative;overflow:hidden}
+.proj-hero::before{content:"";position:absolute;top:-100px;right:-100px;width:450px;height:450px;border-radius:50%;background:rgba(201,82,42,.06);pointer-events:none}
+.proj-hero::after{content:"";position:absolute;bottom:-60px;left:5%;width:250px;height:250px;border-radius:50%;background:rgba(232,160,64,.04);pointer-events:none}
+.proj-tag{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent2);margin-bottom:1rem;display:block;opacity:0;animation:fadeUp .7s ease .1s forwards}
+.proj-title{font-family:"Fraunces",serif;font-size:clamp(2.4rem,5vw,4rem);font-weight:300;color:var(--white);line-height:1.1;margin-bottom:.9rem;opacity:0;animation:fadeUp .7s ease .22s forwards}
+.proj-title em{font-style:italic;color:var(--accent2)}
+.proj-subtitle{font-size:.93rem;color:rgba(255,255,255,.46);max-width:620px;line-height:1.82;margin-bottom:2rem;opacity:0;animation:fadeUp .7s ease .36s forwards}
+.proj-meta{display:flex;gap:2.5rem;flex-wrap:wrap;opacity:0;animation:fadeUp .7s ease .5s forwards;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.08)}
+.meta-item{display:flex;flex-direction:column;gap:3px}
+.meta-label{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.28)}
+.meta-value{font-size:.85rem;color:rgba(255,255,255,.72);font-weight:500}
+/* SECTIONS */
+.proj-section{padding:4.5rem 2rem}
+.proj-section-alt{padding:4.5rem 2rem;background:var(--paper2)}
+.proj-section-dark{padding:4.5rem 2rem;background:var(--ink)}
+.section-label{font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:.7rem}
+.section-title{font-family:"Fraunces",serif;font-size:clamp(1.6rem,3vw,2.2rem);font-weight:300;color:var(--ink);margin-bottom:1.2rem;line-height:1.2}
+.section-title-light{font-family:"Fraunces",serif;font-size:clamp(1.6rem,3vw,2.2rem);font-weight:300;color:var(--white);margin-bottom:1.2rem;line-height:1.2}
+.section-title em,.section-title-light em{font-style:italic;color:var(--muted)}
+.prose{font-size:.91rem;color:var(--muted);line-height:1.85;margin-bottom:.9rem}
+.prose-light{font-size:.91rem;color:rgba(255,255,255,.5);line-height:1.85;margin-bottom:.9rem}
+/* CALLOUTS */
+.callout{border:1px solid var(--border);border-left:3px solid var(--accent);background:var(--white);padding:1.3rem 1.6rem;border-radius:0 4px 4px 0;margin:1.5rem 0}
+.callout-title{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;font-weight:600}
+.callout p{font-size:.88rem;color:var(--ink2);line-height:1.72}
+.callout-warn{border-left-color:var(--accent2)}
+.callout-warn .callout-title{color:#b8820a}
+.callout-good{border-left-color:#2d7a3a}
+.callout-good .callout-title{color:#2d7a3a}
+/* CODE */
+.code-block{background:var(--code-bg);border-radius:6px;padding:1.4rem 1.6rem;margin:1.5rem 0;overflow-x:auto}
+.code-block pre{font-family:"DM Mono",monospace;font-size:.82rem;color:#e2e8f0;line-height:1.7;white-space:pre}
+.code-lang{font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:.6rem}
+/* IMAGES */
+.img-block{margin:2rem 0}
+.img-block img{width:100%;border-radius:6px;border:1px solid var(--border);cursor:zoom-in;transition:box-shadow .2s}
+.img-block img:hover{box-shadow:0 8px 32px rgba(0,0,0,.12)}
+.img-caption{font-size:.75rem;color:var(--muted);text-align:center;margin-top:.6rem;letter-spacing:.02em}
+.img-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:2rem 0}
+.img-grid-2 img{width:100%;border-radius:6px;border:1px solid var(--border);cursor:zoom-in;transition:box-shadow .2s}
+.img-grid-2 img:hover{box-shadow:0 8px 32px rgba(0,0,0,.12)}
+/* METRICS ROW */
+.metrics-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin:2rem 0}
+.metric-card{background:var(--white);border:1px solid var(--border);padding:1.3rem;border-radius:4px;text-align:center}
+.metric-card.dark{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)}
+.metric-val{font-family:"Fraunces",serif;font-size:1.9rem;font-weight:300;color:var(--accent);line-height:1}
+.metric-val.light{color:var(--accent2)}
+.metric-label{font-size:.68rem;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-top:.3rem}
+.metric-label.light{color:rgba(255,255,255,.4)}
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.85rem}
+.data-table th{background:var(--ink);color:rgba(255,255,255,.7);padding:.7rem 1rem;text-align:left;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500}
+.data-table td{padding:.65rem 1rem;border-bottom:1px solid var(--border);color:var(--ink2)}
+.data-table tr:nth-child(even) td{background:rgba(0,0,0,.02)}
+.data-table td.num{font-family:"DM Mono",monospace;font-size:.82rem;text-align:right}
+.pos{color:#2d7a3a;font-weight:600}.neg{color:var(--accent);font-weight:600}
+/* TAGS */
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:1.2rem 0}
+.tag{font-size:.68rem;padding:4px 11px;background:var(--paper2);border:1px solid var(--border);color:var(--ink2);border-radius:3px;letter-spacing:.03em}
+.tag-dark{font-size:.68rem;padding:4px 11px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);border-radius:3px}
+/* FEATURES */
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin:1.5rem 0}
+.feature{background:var(--white);border:1px solid var(--border);padding:1.3rem;border-radius:4px}
+.feature-icon{font-size:1.3rem;margin-bottom:.5rem}
+.feature-title{font-size:.86rem;font-weight:600;color:var(--ink);margin-bottom:.3rem}
+.feature-desc{font-size:.8rem;color:var(--muted);line-height:1.6}
+/* NAV FOOTER */
+.proj-footer-nav{padding:2.5rem 2rem;background:var(--ink);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.pfn-link{color:rgba(255,255,255,.45);text-decoration:none;font-size:.82rem;letter-spacing:.05em;transition:color .2s;display:flex;align-items:center;gap:5px}
+.pfn-link:hover{color:var(--accent2)}
+footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.04);padding:1.8rem 2rem;text-align:center}
+footer p{font-size:.72rem;color:rgba(255,255,255,.2);letter-spacing:.05em}
+/* LIGHTBOX */
+.lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:999;align-items:center;justify-content:center;cursor:zoom-out}
+.lb.open{display:flex}.lb img{max-width:94vw;max-height:92vh;object-fit:contain;border-radius:4px}
+.lb-x{position:absolute;top:1.2rem;right:1.8rem;color:rgba(255,255,255,.55);font-size:2rem;cursor:pointer;line-height:1}
+/* ANIM */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+@media(max-width:720px){.img-grid-2{grid-template-columns:1fr}.proj-meta{gap:1.2rem}.container{padding:0 1.2rem}nav{padding:.8rem 1rem}}
+</style></head><nav><a href="../../index.html" class="nav-logo">IC</a><a href="../../index.html" class="nav-back">← Volver al portfolio</a></nav>
+<section class="proj-hero">
+  <div class="container">
+    <span class="proj-tag">Proyecto 07 · Análisis Financiero · Python · Economía Aplicada</span>
+    <h1 class="proj-title">¿Plan de ahorro<br><em>o compra directa?</em></h1>
+    <p class="proj-subtitle">Análisis financiero cuantitativo para comparar las tres modalidades de compra de un auto en Argentina: contado, plan de ahorro y crédito prendario. Simulación bajo distintos escenarios de inflación.</p>
+    <div class="proj-meta">
+      <div class="meta-item"><span class="meta-label">Lenguaje</span><span class="meta-value">Python</span></div>
+      <div class="meta-item"><span class="meta-label">Herramientas</span><span class="meta-value">Pandas · NumPy · Matplotlib</span></div>
+      <div class="meta-item"><span class="meta-label">Horizonte</span><span class="meta-value">60 meses (5 años)</span></div>
+      <div class="meta-item"><span class="meta-label">Vehículo base</span><span class="meta-value">Auto mediano — $25M ARS (2024)</span></div>
+      <div class="meta-item"><span class="meta-label">Tipo</span><span class="meta-value">Simulación financiera · Análisis de sensibilidad</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="proj-section">
+  <div class="container">
+    <div class="section-label">El problema</div>
+    <h2 class="section-title">Una decisión que depende<br><em>de la inflación</em></h2>
+    <p class="prose">Comprar un auto en Argentina no es solo una decisión de consumo — es una decisión financiera compleja donde la inflación altera radicalmente cuál opción conviene. Un plan de ahorro que parece caro hoy puede ser la mejor opción con 100%+ de inflación anual.</p>
+    <p class="prose">Este análisis cuantifica las tres opciones disponibles para un comprador típico en Argentina 2024–2025, bajo diferentes escenarios inflacionarios, y determina en qué condiciones cada modalidad es óptima.</p>
+    <div class="callout reveal">
+      <div class="callout-title">Hipótesis central</div>
+      <p>En un contexto de alta inflación, el plan de ahorro — donde la cuota se ajusta por el precio del auto — tiende a ser más costoso en términos nominales pero puede ser equivalente o mejor en términos reales, dependiendo de la velocidad de desinflación.</p>
+    </div>
+    <div class="metrics-row reveal">
+      <div class="metric-card"><div class="metric-val">$25M</div><div class="metric-label">Precio base ARS (2024)</div></div>
+      <div class="metric-card"><div class="metric-val">62%</div><div class="metric-label">TNA crédito prendario</div></div>
+      <div class="metric-card"><div class="metric-val">2.5%</div><div class="metric-label">Cuota plan ahorro (% del valor)</div></div>
+      <div class="metric-card"><div class="metric-val">60</div><div class="metric-label">Meses de análisis</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="proj-section-alt">
+  <div class="container">
+    <div class="section-label">Modelado</div>
+    <h2 class="section-title">Estructura del <em>modelo</em></h2>
+    <p class="prose">Se modela la evolución mensual de cuotas y costos totales acumulados para cada modalidad, incorporando una trayectoria de inflación decreciente (convergencia gradual desde ~14% mensual hacia 0.5% en el horizonte de análisis).</p>
+    <div class="code-block reveal">
+      <div class="code-lang">Python — Modelado de las tres modalidades</div>
+      <pre>precio_base = 25_000_000  # ARS — auto mediano 2024
+meses = 60                # Horizonte de análisis: 5 años
+
+# ── 1. CONTADO (benchmark) ───────────────────────────────
+total_contado = precio_base  # Pago único hoy
+
+# ── 2. PLAN DE AHORRO ────────────────────────────────────
+# La cuota es un % del valor actual del auto (se ajusta con inflación)
+cuotas_ahorro = []
+precio_actual = precio_base
+for mes in range(meses):
+    precio_actual *= (1 + ipc_mensual[mes])  # El auto se ajusta por inflación
+    cuota = precio_actual * 0.025            # 2.5% del valor corriente
+    cuotas_ahorro.append(cuota)
+total_ahorro = sum(cuotas_ahorro)
+
+# ── 3. CRÉDITO PRENDARIO ─────────────────────────────────
+# Cuota fija en pesos (TNA 62%)
+tna = 0.62
+cuota_fija = precio_base * (tna/12) / (1 - (1 + tna/12)**(-meses))
+total_credito = cuota_fija * meses  # Cuota fija en nominales</pre>
+    </div>
+    <div class="img-block reveal">
+      <img src="../../assets/img/index_04.png" alt="Cuotas mensuales y costo acumulado">
+      <p class="img-caption">Izquierda: evolución de la cuota mensual — el plan de ahorro crece con la inflación, el crédito es fijo. Derecha: costo total acumulado a 60 meses</p>
+    </div>
+  </div>
+</section>
+
+<section class="proj-section">
+  <div class="container">
+    <div class="section-label">Análisis de sensibilidad</div>
+    <h2 class="section-title">¿A qué inflación<br><em>le conviene cada opción?</em></h2>
+    <p class="prose">El análisis de sensibilidad es la parte más valiosa: simulamos el costo total del plan de ahorro bajo 7 escenarios de inflación anual (60% a 220%) y lo comparamos contra el crédito prendario (insensible a la inflación en términos nominales).</p>
+    <div class="img-block reveal">
+      <img src="../../assets/img/auto_01.png" alt="Análisis de sensibilidad y valor real">
+      <p class="img-caption">Izquierda: costo plan de ahorro por escenario inflacionario (rojo=más caro que crédito, naranja=más barato). Derecha: costo en términos reales</p>
+    </div>
+    <div class="callout callout-good reveal">
+      <div class="callout-title">Hallazgo principal</div>
+      <p>Con inflación &lt;80% anual, el crédito prendario es más conveniente en términos nominales. Con inflación &gt;120% anual, los costos se invierten — el crédito de cuota fija en ARS se "licúa" en términos reales. En el escenario de 143% (2024), el plan de ahorro resulta ~40% más caro en nominales, pero solo ~15% en términos reales.</p>
+    </div>
+    <table class="data-table reveal">
+      <thead><tr><th>Escenario (inflación anual)</th><th>Costo plan ahorro</th><th>Costo crédito prendario</th><th>Diferencia</th><th>Conviene</th></tr></thead>
+      <tbody>
+        <tr><td>60%</td><td class="num">$52.3M</td><td class="num">$58.1M</td><td class="num pos">Plan ahorro −$5.8M</td><td>Plan ahorro</td></tr>
+        <tr><td>80%</td><td class="num">$61.4M</td><td class="num">$58.1M</td><td class="num neg">Crédito −$3.3M</td><td>Crédito prendario</td></tr>
+        <tr><td>100%</td><td class="num">$72.8M</td><td class="num">$58.1M</td><td class="num neg">Crédito −$14.7M</td><td>Crédito prendario</td></tr>
+        <tr><td>143% (base 2024)</td><td class="num">$98.4M</td><td class="num">$58.1M</td><td class="num neg">Crédito −$40.3M</td><td>Crédito prendario*</td></tr>
+        <tr><td>220%</td><td class="num">$145.2M</td><td class="num">$58.1M</td><td class="num neg">Crédito −$87.1M</td><td>Crédito prendario*</td></tr>
+      </tbody>
+    </table>
+    <p class="prose" style="font-size:.78rem;color:var(--muted);margin-top:.5rem">*En términos reales el gap se reduce significativamente. Ver gráfico de valor real.</p>
+  </div>
+</section>
+
+<section class="proj-section-alt">
+  <div class="container">
+    <div class="section-label">Resultado final</div>
+    <h2 class="section-title">Resumen <em>comparativo</em></h2>
+    <div class="img-block reveal">
+      <img src="../../assets/img/auto_02.png" alt="Comparación final de las tres opciones">
+      <p class="img-caption">Costo total y sobrecosto respecto al contado para cada modalidad bajo inflación base 2024 (143% anual)</p>
+    </div>
+    <div class="callout callout-warn reveal">
+      <div class="callout-title">Conclusión práctica</div>
+      <p>En el contexto argentino de 2024–2025 con inflación convergiendo desde niveles altos, <strong>el crédito prendario a tasa fija resulta la opción más conveniente en términos nominales</strong>. La cuota fija en ARS se deprecia en términos reales a medida que avanza la desinflación. El plan de ahorro solo conviene si la inflación converge por debajo del 60% anual antes de los primeros 24 meses del plan.</p>
+    </div>
+    <div class="callout callout-good reveal">
+      <div class="callout-title">Limitaciones y extensiones</div>
+      <p>El modelo asume que el comprador tiene acceso al crédito prendario (no siempre disponible) y que las tasas se mantienen fijas. Extensiones posibles: incorporar el costo de oportunidad del capital (tasa de plazo fijo vs cuota), modelar la depreciación del auto, y comparar con dolarización del ahorro.</p>
+    </div>
+    <div class="tags">
+      <span class="tag">Python</span><span class="tag">Análisis financiero</span><span class="tag">Series de tiempo</span>
+      <span class="tag">Análisis de sensibilidad</span><span class="tag">Inflación Argentina</span>
+      <span class="tag">Valor real vs nominal</span><span class="tag">Decisiones de consumo</span>
+    </div>
+  </div>
+</section>
+
+<section class="proj-section-dark">
+  <div class="container">
+    <div class="section-label" style="color:var(--accent2)">Takeaways</div>
+    <h2 class="section-title-light">Lo que este proyecto<br><em>demuestra</em></h2>
+    <div class="features" style="margin-top:1.5rem">
+      <div class="feature" style="background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)">
+        <div class="feature-icon">🇦🇷</div>
+        <div class="feature-title" style="color:var(--white)">Contexto local</div>
+        <div class="feature-desc" style="color:rgba(255,255,255,.5)">Análisis 100% aplicado a Argentina. Tasas, precios y escenarios inflacionarios reales del mercado 2024.</div>
+      </div>
+      <div class="feature" style="background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title" style="color:var(--white)">Análisis de sensibilidad</div>
+        <div class="feature-desc" style="color:rgba(255,255,255,.5)">No solo un escenario base: 7 escenarios alternativos para mapear cuándo cambia la decisión óptima.</div>
+      </div>
+      <div class="feature" style="background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)">
+        <div class="feature-icon">💡</div>
+        <div class="feature-title" style="color:var(--white)">Real vs nominal</div>
+        <div class="feature-desc" style="color:rgba(255,255,255,.5)">Distinción explícita entre costos nominales y reales — fundamental en entornos inflacionarios.</div>
+      </div>
+      <div class="feature" style="background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)">
+        <div class="feature-icon">🎯</div>
+        <div class="feature-title" style="color:var(--white)">Decisión accionable</div>
+        <div class="feature-desc" style="color:rgba(255,255,255,.5)">El resultado no es solo académico: define umbrales concretos de inflación para cambiar la recomendación.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="proj-footer-nav">
+  <a href="../../es/projects/scoring.html" class="pfn-link">← Scoring de Riesgo</a>
+  <a href="../../index.html" class="pfn-link">Todos los proyectos</a>
+  <a href="../../index.html" class="pfn-link">Volver al inicio →</a>
+</div><footer><p>© 2026 Ignacio Joaquín Castro · Posadas, Argentina</p></footer>
+<div class="lb" id="lb" onclick="this.classList.remove('open')">
+  <span class="lb-x">×</span><img id="lb-img" src="" alt="">
+</div>
+<script>
+document.querySelectorAll('.img-block img,.img-grid-2 img').forEach(img=>{
+  img.addEventListener('click',e=>{e.stopPropagation();document.getElementById('lb-img').src=img.src;document.getElementById('lb').classList.add('open')});
+});
+const obs=new IntersectionObserver(entries=>entries.forEach((e,i)=>{
+  if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),55*(i%5));obs.unobserve(e.target)}
+}),{threshold:.07});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script></body></html>

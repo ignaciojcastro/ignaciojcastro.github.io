@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crédito Prendario vs Plan de Ahorro — Analysis Financiero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ══════════════════════════════════════════════════════════════
+   DESIGN SYSTEM — "Terminal Financiera"
+   Monocromo severo + accents eléctricos + tipografía técnica
+══════════════════════════════════════════════════════════════ */
+:root {
+  --bg:        #08090c;
+  --bg1:       #0d0f16;
+  --bg2:       #12151f;
+  --bg3:       #181c28;
+  --bg4:       #1e2333;
+  --line:      #242a3c;
+  --line2:     #2e3650;
+  --text:      #dde2f0;
+  --text2:     #8892b0;
+  --text3:     #4d5673;
+  --C:         #00d4ff;   /* crédito — cian eléctrico */
+  --P:         #ff6b35;   /* plan    — naranja fuego  */
+  --good:      #00e896;
+  --warn:      #ffd93d;
+  --bad:       #ff4757;
+  --C-dim:     rgba(0,212,255,.12);
+  --P-dim:     rgba(255,107,53,.12);
+  --good-dim:  rgba(0,232,150,.1);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  overflow-x:hidden;
+}
+
+/* ── scanline texture ── */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);
+}
+
+/* ════════════════════════════════ HEADER ════════════════════ */
+header{
+  border-bottom:1px solid var(--line);
+  padding:2rem 2.5rem 1.5rem;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:2rem;
+  align-items:end;
+  position:relative;
+  overflow:hidden;
+}
+header::before{
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,212,255,.06) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+.h-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--text3);margin-bottom:.5rem;
+}
+header h1{
+  font-size:clamp(1.5rem,3.5vw,2.4rem);
+  font-weight:800;letter-spacing:-.03em;line-height:1.1;
+}
+header h1 .c{color:var(--C)}
+header h1 .p{color:var(--P)}
+header h1 .vs{color:var(--text3);font-weight:300;font-size:.8em;margin:0 .3em}
+
+.h-sub{
+  font-size:.85rem;color:var(--text2);margin-top:.6rem;max-width:560px;line-height:1.6;
+}
+
+.h-badges{
+  display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;
+}
+.badge{
+  font-family:'JetBrains Mono',monospace;font-size:.58rem;
+  letter-spacing:.08em;text-transform:uppercase;
+  padding:.2em .7em;border-radius:2px;
+}
+.badge-c{background:rgba(0,212,255,.1);color:var(--C);border:1px solid rgba(0,212,255,.2)}
+.badge-p{background:rgba(255,107,53,.1);color:var(--P);border:1px solid rgba(255,107,53,.2)}
+.badge-n{background:rgba(221,226,240,.06);color:var(--text2);border:1px solid var(--line)}
+
+.h-meta{
+  text-align:right;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.65rem;color:var(--text3);line-height:2;
+}
+
+/* ════════════════════════════════ TABS ══════════════════════ */
+.tabs{
+  display:flex;gap:0;border-bottom:1px solid var(--line);
+  padding:0 2.5rem;background:var(--bg1);
+  position:sticky;top:0;z-index:100;
+}
+.tab-btn{
+  padding:.75rem 1.3rem;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;
+  background:none;border:none;border-bottom:2px solid transparent;
+  color:var(--text3);cursor:pointer;margin-bottom:-1px;
+  transition:all .15s;white-space:nowrap;
+}
+.tab-btn:hover{color:var(--text2)}
+.tab-btn.active{color:var(--C);border-bottom-color:var(--C)}
+
+/* ════════════════════════════════ LAYOUT ════════════════════ */
+main{max-width:1440px;margin:0 auto;padding:2rem 2.5rem 5rem}
+.panel{display:none}.panel.active{display:block}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.g2l{display:grid;grid-template-columns:320px 1fr;gap:1.5rem;align-items:start}
+.g2r{display:grid;grid-template-columns:1fr 340px;gap:1.5rem;align-items:start}
+
+/* ════════════════════════════════ CARDS ════════════════════ */
+.card{
+  background:var(--bg2);border:1px solid var(--line);
+  border-radius:8px;padding:1.4rem;
+}
+.card.glow-c{border-color:rgba(0,212,255,.2);box-shadow:0 0 0 1px rgba(0,212,255,.05) inset}
+.card.glow-p{border-color:rgba(255,107,53,.2);box-shadow:0 0 0 1px rgba(255,107,53,.05) inset}
+
+.card-head{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text3);margin-bottom:.8rem;padding-bottom:.6rem;
+  border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.card-title{font-size:1rem;font-weight:600;margin-bottom:.2rem}
+.card-sub{font-size:.75rem;color:var(--text2);margin-bottom:1rem;font-style:italic}
+
+/* ════════════════════════════════ KPI STRIP ═════════════════ */
+.kpi-strip{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:8px;
+  overflow:hidden;margin-bottom:1.5rem;
+}
+.kpi{
+  background:var(--bg2);padding:1.1rem 1.2rem;
+  position:relative;
+}
+.kpi::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+}
+.kpi.kpi-c::before{background:var(--C)}
+.kpi.kpi-p::before{background:var(--P)}
+.kpi.kpi-n::before{background:var(--line2)}
+.kpi.kpi-good::before{background:var(--good)}
+.kpi.kpi-warn::before{background:var(--warn)}
+.kpi-label{
+  font-family:'JetBrains Mono',monospace;font-size:.58rem;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text3);margin-bottom:.4rem;
+}
+.kpi-val{
+  font-family:'JetBrains Mono',monospace;
+  font-size:1.4rem;font-weight:700;line-height:1;
+}
+.kpi.kpi-c .kpi-val{color:var(--C)}
+.kpi.kpi-p .kpi-val{color:var(--P)}
+.kpi.kpi-good .kpi-val{color:var(--good)}
+.kpi.kpi-warn .kpi-val{color:var(--warn)}
+.kpi-sub{font-size:.68rem;color:var(--text3);margin-top:.25rem}
+
+/* ════════════════════════════════ CONTROLS ══════════════════ */
+.controls{
+  background:var(--bg2);border:1px solid var(--line);
+  border-radius:8px;padding:1.4rem;
+  position:sticky;top:52px;
+}
+.ctrl-section{margin-bottom:1.4rem}
+.ctrl-section:last-child{margin-bottom:0}
+.ctrl-title{
+  font-family:'JetBrains Mono',monospace;font-size:.58rem;
+  letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text3);margin-bottom:.9rem;padding-bottom:.5rem;
+  border-bottom:1px solid var(--line);
+}
+.ctrl-row{margin-bottom:.9rem}
+.ctrl-label{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:.75rem;color:var(--text2);margin-bottom:.35rem;
+}
+.ctrl-val{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.82rem;font-weight:500;
+}
+.ctrl-val.c{color:var(--C)}.ctrl-val.p{color:var(--P)}.ctrl-val.n{color:var(--warn)}
+
+input[type=range]{
+  width:100%;-webkit-appearance:none;appearance:none;
+  height:3px;background:var(--line2);border-radius:2px;
+  outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:13px;height:13px;
+  border-radius:50%;background:var(--C);cursor:pointer;
+  transition:transform .15s,background .15s;
+  box-shadow:0 0 6px rgba(0,212,255,.4);
+}
+input[type=range].p-slider::-webkit-slider-thumb{background:var(--P);box-shadow:0 0 6px rgba(255,107,53,.4)}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.3)}
+
+.separator{height:1px;background:var(--line);margin:1.2rem 0}
+
+.verdict-box{
+  padding:1rem;border-radius:6px;
+  border:1px solid;margin-top:1.2rem;
+  font-size:.82rem;line-height:1.6;
+}
+.verdict-box.win-c{background:var(--C-dim);border-color:rgba(0,212,255,.3);color:var(--C)}
+.verdict-box.win-p{background:var(--P-dim);border-color:rgba(255,107,53,.3);color:var(--P)}
+.verdict-box.tie{background:rgba(255,217,61,.08);border-color:rgba(255,217,61,.3);color:var(--warn)}
+.verdict-title{font-weight:700;font-size:.9rem;margin-bottom:.3rem}
+
+/* ════════════════════════════════ TABLE ════════════════════ */
+table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.72rem}
+th{
+  text-align:left;color:var(--text3);font-size:.58rem;
+  letter-spacing:.1em;text-transform:uppercase;
+  padding:.5rem .7rem;border-bottom:1px solid var(--line2);
+  white-space:nowrap;
+}
+td{
+  padding:.45rem .7rem;border-bottom:1px solid rgba(36,42,60,.6);
+  vertical-align:middle;color:var(--text2);
+}
+tr:hover td{background:rgba(255,255,255,.015)}
+tr:last-child td{border-bottom:none}
+.num{color:var(--text);text-align:right}
+.num-c{color:var(--C);text-align:right}
+.num-p{color:var(--P);text-align:right}
+.num-g{color:var(--good);text-align:right}
+.num-b{color:var(--bad);text-align:right}
+
+/* ════════════════════════════════ CHART WRAPPER ═════════════ */
+.chart-wrap{position:relative;width:100%}
+
+/* ════════════════════════════════ INSIGHT BOXES ════════════ */
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-top:1.5rem}
+.insight{
+  padding:1.1rem 1.3rem;border-left:3px solid;
+  background:var(--bg3);border-radius:0 6px 6px 0;
+}
+.insight.c{border-color:var(--C)}
+.insight.p{border-color:var(--P)}
+.insight.w{border-color:var(--warn)}
+.insight.g{border-color:var(--good)}
+.insight-title{font-weight:600;font-size:.82rem;margin-bottom:.35rem}
+.insight-text{font-size:.75rem;color:var(--text2);line-height:1.65}
+
+/* ════════════════════════════════ FORMULA BOX ═══════════════ */
+.formula{
+  background:var(--bg3);border:1px solid var(--line2);
+  border-radius:6px;padding:.9rem 1.1rem;
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;
+  color:var(--text2);line-height:1.9;margin:.8rem 0;
+}
+.formula .hi{color:var(--C)}
+.formula .hi-p{color:var(--P)}
+.formula .hi-w{color:var(--warn)}
+
+/* ════════════════════════════════ SECTION HEAD ══════════════ */
+.sec{margin-bottom:2rem}
+.sec-head{
+  display:flex;align-items:baseline;gap:.8rem;
+  margin-bottom:1.2rem;padding-bottom:.7rem;
+  border-bottom:1px solid var(--line);
+}
+.sec-num{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--text3);letter-spacing:.1em}
+.sec-title{font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
+.sec-note{font-size:.72rem;color:var(--text3);margin-left:auto;font-family:'JetBrains Mono',monospace}
+
+/* ════════════════════════════════ SENSITIVITY TABLE ════════ */
+.heat{width:10px;height:10px;border-radius:2px;display:inline-block;vertical-align:middle;margin-right:4px}
+
+/* ════════════════════════════════ BREAK-EVEN MARKER ════════ */
+.be-marker{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(255,217,61,.08);border:1px solid rgba(255,217,61,.25);
+  border-radius:4px;padding:.4rem .8rem;
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--warn);
+}
+
+/* ════════════════════════════════ AMORT TABLE ═══════════════ */
+.amort-container{max-height:360px;overflow-y:auto}
+.amort-container::-webkit-scrollbar{width:4px}
+.amort-container::-webkit-scrollbar-track{background:var(--bg2)}
+.amort-container::-webkit-scrollbar-thumb{background:var(--line2);border-radius:2px}
+
+/* ════════════════════════════════ TOGGLE ════════════════════ */
+.toggle-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.tog{
+  padding:.25rem .8rem;border-radius:3px;border:1px solid var(--line2);
+  background:none;color:var(--text3);cursor:pointer;
+  font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.06em;
+  transition:all .15s;
+}
+.tog.on-c{background:var(--C-dim);border-color:var(--C);color:var(--C)}
+.tog.on-p{background:var(--P-dim);border-color:var(--P);color:var(--P)}
+.tog:hover{border-color:var(--text3)}
+
+/* ════════════════════════════════ PROGRESS BAR ═════════════ */
+.pbar-wrap{margin-bottom:.6rem}
+.pbar-label{display:flex;justify-content:space-between;font-size:.7rem;color:var(--text2);margin-bottom:.25rem}
+.pbar{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.pbar-fill{height:100%;border-radius:3px;transition:width .4s}
+
+/* ════════════════════════════════ RESPONSIVE ════════════════ */
+@media(max-width:960px){
+  header,main,footer{padding-left:1rem;padding-right:1rem}
+  .g2,.g3,.g2l,.g2r,.kpi-strip{grid-template-columns:1fr}
+}
+
+/* ════════════════════════════════ FOOTER ════════════════════ */
+footer{
+  border-top:1px solid var(--line);padding:1.2rem 2.5rem;
+  display:flex;justify-content:space-between;
+  font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--text3);
+  letter-spacing:.06em;flex-wrap:wrap;gap:.5rem;
+}
+
+/* ════════════════════════════════ ANIM ══════════════════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card,.insight,.kpi{animation:fadeUp .35s ease both}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════ HEADER ══════ -->
+<header>
+  <div>
+    <div class="h-eyebrow">Portfolio · Matemática Financiera · Argentina 2024–2025</div>
+    <h1>
+      <span class="c">Crédito Prendario</span>
+      <span class="vs">vs</span>
+      <span class="p">Plan de Ahorro</span>
+    </h1>
+    <p class="h-sub">
+      Evaluación financiera completa de la decisión de compra de un automóvil en Argentina bajo
+      diferentes escenarios de inflación. VAN, TIR, costo de oportunidad, rentas y análisis de sensibilidad.
+    </p>
+    <div class="h-badges">
+      <span class="badge badge-c">VAN · TIR</span>
+      <span class="badge badge-p">Rentas ciertas / inciertas</span>
+      <span class="badge badge-n">Fisher · Descuento</span>
+      <span class="badge badge-n">INDEC IPC 2019–2024</span>
+    </div>
+  </div>
+  <div class="h-meta">
+    Matemática financiera<br>
+    Sistema francés<br>
+    Costo de oportunidad<br>
+    Analysis de escenarios
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════ TABS ════════ -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('simulador')">① Simulador</button>
+  <button class="tab-btn" onclick="showTab('amortizacion')">② Amortización</button>
+  <button class="tab-btn" onclick="showTab('sensibilidad')">③ Sensibilidad</button>
+  <button class="tab-btn" onclick="showTab('conceptos')">④ Marco Teórico</button>
+</div>
+
+<main>
+
+<!-- ══════════════════════════════════════════════════════════
+     PANEL 1 — SIMULADOR INTERACTIVO
+══════════════════════════════════════════════════════════════ -->
+<div class="panel active" id="panel-simulador">
+
+  <div class="g2l" style="margin-top:1.5rem">
+
+    <!-- CONTROLES -->
+    <div class="controls">
+
+      <div class="ctrl-section">
+        <div class="ctrl-title">▸ Parámetros del auto</div>
+        <div class="ctrl-row">
+          <div class="ctrl-label">Precio de lista <span class="ctrl-val n" id="dPrecio">$25.000.000</span></div>
+          <input type="range" id="sPrecio" min="8" max="60" step="1" value="25">
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-title" style="color:rgba(0,212,255,.7)">▸ Crédito Prendario</div>
+        <div class="ctrl-row">
+          <div class="ctrl-label">Entrada mínima <span class="ctrl-val c" id="dEntrada">50%</span></div>
+          <input type="range" id="sEntrada" min="20" max="70" step="5" value="50">
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-label">TNA banco <span class="ctrl-val c" id="dTNA">120%</span></div>
+          <input type="range" id="sTNA" min="40" max="200" step="5" value="120">
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-label">Plazo (meses) <span class="ctrl-val c" id="dPlazo">48m</span></div>
+          <input type="range" id="sPlazo" min="12" max="72" step="6" value="48">
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-title" style="color:rgba(255,107,53,.7)">▸ Plan de Ahorro</div>
+        <div class="ctrl-row">
+          <div class="ctrl-label">% installment on list price <span class="ctrl-val p" id="dPctInstallment">1.2%</span></div>
+          <input type="range" class="p-slider" id="sPctInstallment" min="0.8" max="2.0" step="0.1" value="1.2">
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-label">Duración plan (meses) <span class="ctrl-val p" id="dPlazoPa">84m</span></div>
+          <input type="range" class="p-slider" id="sPlazoPa" min="48" max="120" step="6" value="84">
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-label">Mes adjudicación temprana <span class="ctrl-val p" id="dAdjT">mes 20</span></div>
+          <input type="range" class="p-slider" id="sAdjT" min="3" max="40" step="1" value="20">
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-label">Mes adjudicación tardía <span class="ctrl-val p" id="dAdjL">mes 55</span></div>
+          <input type="range" class="p-slider" id="sAdjL" min="30" max="80" step="1" value="55">
+        </div>
+      </div>
+
+      <div class="ctrl-section">
+        <div class="ctrl-title" style="color:rgba(255,217,61,.7)">▸ Macroeconomía</div>
+        <div class="ctrl-row">
+          <div class="ctrl-label">Inflación mensual <span class="ctrl-val n" id="dInf">4.0%/m</span></div>
+          <input type="range" id="sInf" min="1" max="25" step="0.5" value="4">
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-label">Tasa dcto. real decisor <span class="ctrl-val n" id="dDcto">1.0%/m</span></div>
+          <input type="range" id="sDcto" min="0.5" max="5" step="0.25" value="1">
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-label">Costo alternativo (FCI) <span class="ctrl-val n" id="dFCI">3.5%/m</span></div>
+          <input type="range" id="sFCI" min="1" max="10" step="0.25" value="3.5">
+        </div>
+      </div>
+
+      <div id="verdictBox" class="verdict-box win-p">
+        <div class="verdict-title" id="verdictTitle">Plan de Ahorro (adj. temprana)</div>
+        <div id="verdictBody">Calculando...</div>
+      </div>
+
+    </div>
+
+    <!-- RESULTADOS -->
+    <div>
+      <!-- KPI STRIP -->
+      <div class="kpi-strip" id="kpiStrip">
+        <div class="kpi kpi-c">
+          <div class="kpi-label">VP Crédito</div>
+          <div class="kpi-val" id="kVPCred">—</div>
+          <div class="kpi-sub">pesos constantes</div>
+        </div>
+        <div class="kpi kpi-p">
+          <div class="kpi-label">VP Plan (temp.)</div>
+          <div class="kpi-val" id="kVPPAT">—</div>
+          <div class="kpi-sub">incl. costo espera</div>
+        </div>
+        <div class="kpi kpi-p">
+          <div class="kpi-label">VP Plan (tard.)</div>
+          <div class="kpi-val" id="kVPPAL">—</div>
+          <div class="kpi-sub">incl. costo espera</div>
+        </div>
+        <div class="kpi kpi-n">
+          <div class="kpi-label">Inf. break-even</div>
+          <div class="kpi-val" id="kBreak">—</div>
+          <div class="kpi-sub">mensual / anual</div>
+        </div>
+        <div class="kpi kpi-warn">
+          <div class="kpi-label">Tasa real crédito</div>
+          <div class="kpi-val" id="kTasaReal">—</div>
+          <div class="kpi-sub">anual efectiva (Fisher)</div>
+        </div>
+      </div>
+
+      <!-- GRÁFICO PRINCIPAL: flujos acumulados reales -->
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-head">
+          <span>Evolución de pagos acumulados en pesos constantes</span>
+          <div class="toggle-row">
+            <button class="tog on-c" id="togCred" onclick="toggleSerie('cred')">Crédito</button>
+            <button class="tog on-p" id="togPAT" onclick="toggleSerie('pat')">Plan adj. temprana</button>
+            <button class="tog on-p" id="togPAL" onclick="toggleSerie('pal')">Plan adj. tardía</button>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:260px">
+          <canvas id="chartFlujos"></canvas>
+        </div>
+      </div>
+
+      <div class="g2" style="margin-bottom:1.5rem">
+
+        <!-- Installment mensual real a lo largo del tiempo -->
+        <div class="card">
+          <div class="card-head">Installment mensual en pesos constantes (base mes 0)</div>
+          <div class="chart-wrap" style="height:200px">
+            <canvas id="chartInstallment"></canvas>
+          </div>
+          <div class="formula" style="margin-top:.8rem">
+            <span class="hi">Crédito:</span> installment_real(t) = C_nom / (1+π)^t <span style="color:var(--text3)">→ decrece</span><br>
+            <span class="hi-p">Plan:</span> installment_real = k · P₀ <span style="color:var(--text3)">→ constante</span>
+          </div>
+        </div>
+
+        <!-- Composición del costo total -->
+        <div class="card">
+          <div class="card-head">Composición del costo total en VP (pesos constantes)</div>
+          <div class="chart-wrap" style="height:200px">
+            <canvas id="chartComposicion"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Costo de oportunidad del capital -->
+      <div class="card">
+        <div class="card-head">Costo de Oportunidad: ¿qué pasaría si invirtieras lo mismo en FCI?</div>
+        <div class="chart-wrap" style="height:220px">
+          <canvas id="chartOportunidad"></canvas>
+        </div>
+        <p style="font-size:.72rem;color:var(--text3);margin-top:.8rem;font-family:'JetBrains Mono',monospace">
+          Acumulado de invertir el mismo flujo mensual en FCI a tasa alternativa  vs  precio del auto en el tiempo.
+          Si la línea FCI supera al precio del auto → conviene save afuera y comprar al contado.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="insights">
+    <div class="insight c">
+      <div class="insight-title">¿Por qué la installment del crédito se "licúa"?</div>
+      <div class="insight-text">La installment nominal es fija. En un contexto inflacionario, cada mes siguiente vale menos en términos reales (Fisher). Con inflación del 10%/mes, la installment real a los 24 meses es apenas el 9% de la installment inicial. Esto beneficia al deudor, pero la tasa nominal ya incorpora una prima inflacionaria.</div>
+    </div>
+    <div class="insight p">
+      <div class="insight-title">¿Por qué la installment del plan no se licúa?</div>
+      <div class="insight-text">La installment del plan de ahorro es un porcentaje fijo del list price actualizado del auto. Como el precio sube con la inflación, la installment nominal también sube. En pesos constantes, la installment real es siempre la misma: k · P₀. No hay licuación posible.</div>
+    </div>
+    <div class="insight w">
+      <div class="insight-title">El riesgo clave: mes de adjudicación</div>
+      <div class="insight-text">La adjudicación por licitación puede ocurrir temprano (ofertando installments adelantadas), pero la adjudicación por sorteo es aleatoria. El costo de oportunidad de no tener el auto durante los meses de espera es el factor que más penaliza al plan en comparación directa con el crédito.</div>
+    </div>
+    <div class="insight g">
+      <div class="insight-title">El plan como "seguro de precio"</div>
+      <div class="insight-text">El plan de ahorro garantiza que siempre pagarás el mismo valor real del auto (el % del list price es fijo). Ante una devaluación brusca del peso, el crédito en pesos puede resultar más conveniente, mientras que el plan te protege del aumento real del precio del auto.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PANEL 2 — AMORTIZACIÓN
+══════════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-amortizacion">
+  <div style="margin-top:1.5rem">
+
+    <div class="sec">
+      <div class="sec-head">
+        <span class="sec-num">02.A —</span>
+        <span class="sec-title">Tabla de Amortización — Sistema Francés (Crédito)</span>
+        <span class="sec-note">Fixed nominal installment · decreasing balance · interest on balance</span>
+      </div>
+
+      <div class="card glow-c" style="margin-bottom:1.5rem">
+        <div class="formula">
+          <span class="hi">Installment francesa:</span>  C = P · <span class="hi">[r(1+r)ⁿ]</span> / <span class="hi">[(1+r)ⁿ−1]</span><br>
+          Donde: P = capital financiado · r = tasa mensual (TNA/12) · n = plazo<br>
+          <span class="hi-w">Interés mes t:</span> I_t = S_{t-1} · r  &nbsp;&nbsp;  <span class="hi-w">Amortización:</span> A_t = C − I_t  &nbsp;&nbsp;  <span class="hi-w">Saldo:</span> S_t = S_{t-1} − A_t<br>
+          <span style="color:var(--text3)">En inicio: casi toda la installment es interés. Al final: casi toda es amortización (efecto caracol).</span>
+        </div>
+
+        <div class="g2" style="margin-bottom:1.2rem">
+          <div>
+            <div class="pbar-wrap"><div class="pbar-label"><span>Intereses totales</span><span id="pPctInt" style="color:var(--bad)">—</span></div><div class="pbar"><div class="pbar-fill" id="barInt" style="background:var(--bad);width:0%"></div></div></div>
+            <div class="pbar-wrap"><div class="pbar-label"><span>Amortización total</span><span id="pPctAmort" style="color:var(--C)">—</span></div><div class="pbar"><div class="pbar-fill" id="barAmort" style="background:var(--C);width:0%"></div></div></div>
+            <div class="pbar-wrap"><div class="pbar-label"><span>Costo financiero / precio auto</span><span id="pCostoFin" style="color:var(--warn)">—</span></div><div class="pbar"><div class="pbar-fill" id="barCF" style="background:var(--warn);width:50%"></div></div></div>
+          </div>
+          <div class="chart-wrap" style="height:140px">
+            <canvas id="chartAmortDonut"></canvas>
+          </div>
+        </div>
+
+        <div class="amort-container">
+          <table id="tableAmort">
+            <thead><tr>
+              <th>Mes</th>
+              <th style="text-align:right">Installment Nominal</th>
+              <th style="text-align:right">Interés</th>
+              <th style="text-align:right">Amortización</th>
+              <th style="text-align:right">Saldo</th>
+              <th style="text-align:right">Installment Real*</th>
+              <th style="text-align:right">% Saldo/Capital</th>
+            </tr></thead>
+            <tbody id="amortBody"></tbody>
+          </table>
+        </div>
+        <p style="font-size:.62rem;color:var(--text3);margin-top:.6rem;font-family:'JetBrains Mono',monospace">* Installment real = installment nominal deflactada por inflación configurada. Refleja el poder de compra equivalente al inicio.</p>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head">
+        <span class="sec-num">02.B —</span>
+        <span class="sec-title">Flujo de Installments — Plan de Ahorro</span>
+        <span class="sec-note">Renta variable · installment = k·P(t) · ajusta con inflación</span>
+      </div>
+
+      <div class="card glow-p">
+        <div class="formula">
+          <span class="hi-p">Installment nominal mes t:</span>  q_t = k · P₀ · (1+π)^t<br>
+          <span class="hi-p">Installment real mes t:</span>  q_real = q_t / (1+π)^t = k · P₀  <span style="color:var(--text3)">→ CONSTANTE</span><br>
+          <span class="hi-w">VP installments (pesos constantes):</span>  VP = k · P₀ · Σ [1/(1+r_real)^t]  para t = 0 → T<br>
+          <span style="color:var(--text3)">Donde r_real = tasa de descuento real mensual del decisor.</span>
+        </div>
+        <div class="chart-wrap" style="height:200px">
+          <canvas id="chartPAInstallments"></canvas>
+        </div>
+        <p style="font-size:.62rem;color:var(--text3);margin-top:.6rem;font-family:'JetBrains Mono',monospace">
+          Installment nominal crece con inflación. Installment real es constante. El plan es una renta constante en términos reales.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PANEL 3 — SENSIBILIDAD
+══════════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-sensibilidad">
+  <div style="margin-top:1.5rem">
+
+    <div class="sec">
+      <div class="sec-head">
+        <span class="sec-num">03.A —</span>
+        <span class="sec-title">Mapa de Calor — VP según Inflación × TNA</span>
+        <span class="sec-note">Parámetros: entrada 50% · 48m crédito · 84m plan · adj. temp. mes 20</span>
+      </div>
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-head">VP Crédito en pesos constantes — quién gana en cada celda</div>
+        <div id="heatmapContainer" style="overflow-x:auto">
+          <table id="heatmapTable" style="min-width:600px">
+            <thead><tr id="heatmapHead"></tr></thead>
+            <tbody id="heatmapBody"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:1.5rem;margin-top:.8rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;flex-wrap:wrap">
+          <span><span class="heat" style="background:rgba(0,212,255,.35)"></span>Crédito conviene</span>
+          <span><span class="heat" style="background:rgba(255,107,53,.35)"></span>Plan adj.temprana conviene</span>
+          <span><span class="heat" style="background:rgba(255,107,53,.5)"></span>Plan adj.tardía conviene</span>
+          <span><span class="heat" style="background:rgba(255,217,61,.2)"></span>Diferencia &lt; 5%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head">
+        <span class="sec-num">03.B —</span>
+        <span class="sec-title">VP vs Inflación — Líneas de break-even</span>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-head">VP total según escenario de inflación</div>
+          <div class="chart-wrap" style="height:260px">
+            <canvas id="chartSens"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">Impact del mes de adjudicación en VP Plan</div>
+          <div class="chart-wrap" style="height:260px">
+            <canvas id="chartAdjMes"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec" style="margin-top:1.5rem">
+      <div class="sec-head">
+        <span class="sec-num">03.C —</span>
+        <span class="sec-title">Tabla Resumen de Escenarios</span>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr>
+            <th>Escenario</th>
+            <th>Inf/mes</th>
+            <th>Inf/año</th>
+            <th style="text-align:right">VP Crédito</th>
+            <th style="text-align:right">VP Plan (temp)</th>
+            <th style="text-align:right">VP Plan (tard)</th>
+            <th style="text-align:right">Diferencia C−PT</th>
+            <th>Decisión</th>
+          </tr></thead>
+          <tbody id="sensBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PANEL 4 — MARCO TEÓRICO
+══════════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-conceptos">
+  <div style="margin-top:1.5rem">
+
+    <div class="g2" style="margin-bottom:1.5rem">
+      <div class="card glow-c">
+        <div class="card-title" style="color:var(--C)">① Valor Actual Neto (VAN)</div>
+        <div class="card-sub">Net Present Value · Actualización de flujos futuros</div>
+        <div class="formula">
+          <span class="hi">VAN = Σ Fₜ / (1+r)^t</span>  para t = 0 → n<br><br>
+          Fₜ = flujo de caja en el período t<br>
+          r = tasa de descuento (real, del decisor)<br>
+          n = horizonte del análisis<br><br>
+          <span style="color:var(--text3)">En este análisis: VAN &lt; 0 siempre (son egresos).
+          La alternativa con menor |VAN| en términos reales es la preferible.</span>
+        </div>
+      </div>
+      <div class="card glow-c">
+        <div class="card-title" style="color:var(--C)">② Tasa Real — Ecuación de Fisher</div>
+        <div class="card-sub">Relación entre tasa nominal, real e inflación</div>
+        <div class="formula">
+          <span class="hi">(1 + r_real) = (1 + r_nom) / (1 + π)</span><br><br>
+          r_real = tasa de interés real mensual<br>
+          r_nom = tasa nominal mensual (TNA/12)<br>
+          π = inflación mensual<br><br>
+          <span style="color:var(--text3)">Si r_nom ≈ π → tasa real ≈ 0 (deuda gratuita en términos reales).
+          Si r_nom &lt; π → tasa real negativa → conviene endeudarse.</span><br><br>
+          <span class="hi-w">Break-even:</span> cuando TNA/12 = π → tasa real = 0
+        </div>
+      </div>
+    </div>
+
+    <div class="g2" style="margin-bottom:1.5rem">
+      <div class="card glow-p">
+        <div class="card-title" style="color:var(--P)">③ Sistema Francés de Amortización</div>
+        <div class="card-sub">Installment constante, interés decreciente, amortización creciente</div>
+        <div class="formula">
+          <span class="hi-p">C = P · r(1+r)ⁿ / [(1+r)ⁿ−1]</span><br><br>
+          Propiedad: Iₜ decrece, Aₜ crece, Cₜ = constante<br>
+          Al inicio: I₁ ≈ C (caso TNA alta → casi todo interés)<br>
+          Al final: A_n ≈ C (la amortización domina)<br><br>
+          <span style="color:var(--text3)">Con TNA 120% y plazo 48m: en el mes 1, el 99% de la
+          installment es interés y solo 1% es amortización del capital. El saldo baja muy lentamente.</span>
+        </div>
+      </div>
+      <div class="card glow-p">
+        <div class="card-title" style="color:var(--P)">④ Plan de Ahorro — Renta Variable Indexada</div>
+        <div class="card-sub">Renta de installments ciertas pero nominalmente inciertas</div>
+        <div class="formula">
+          <span class="hi-p">q_t = k · P₀ · (1+π)^t</span><br><br>
+          k = % de installment sobre list price (típico: 1–2%)<br>
+          P₀ = list price en el momento 0<br>
+          π = inflación mensual (indexación del auto)<br><br>
+          En pesos constantes: <span class="hi-p">q_real = k · P₀ ∀ t</span><br><br>
+          <span style="color:var(--text3)">VP = k·P₀ · ä_n|r  (present value de renta constante real)</span><br>
+          <span class="hi-w">ä_n|r = Σ 1/(1+r)^t</span>  para t = 0 → n
+        </div>
+      </div>
+    </div>
+
+    <div class="g2" style="margin-bottom:1.5rem">
+      <div class="card">
+        <div class="card-title" style="color:var(--warn)">⑤ Costo de Oportunidad del Capital</div>
+        <div class="card-sub">Tasa alternativa de inversión · benchmark</div>
+        <div class="formula">
+          <span class="hi-w">CO = Σ q_t · (1+i_alt)^(T−t) − P_T</span><br><br>
+          q_t = flujo desviado hacia alternativa en mes t<br>
+          i_alt = tasa mensual del instrumento alternativo (FCI)<br>
+          P_T = precio del auto al final del horizonte T<br><br>
+          <span style="color:var(--text3)">Si CO &gt; 0: conviene save en FCI y comprar al contado al final.<br>
+          Si CO &lt; 0: el plan de ahorro "protege" mejor el precio del auto.</span><br><br>
+          <span class="hi-w">Clave:</span> el plan es una cobertura implícita contra la apreciación del auto.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--good)">⑥ Discounting and Present Value</div>
+        <div class="card-sub">Actualización de flujos · tasa real del decisor</div>
+        <div class="formula">
+          <span class="hi">VP = F_n / (1+r)^n</span>  (descuento simple)<br><br>
+          Para comparar crédito vs plan, todos los flujos se expresan
+          en pesos del momento 0 usando la tasa de descuento real
+          del decisor (r_real = preferencia temporal personal).<br><br>
+          <span style="color:var(--text3)">Intuición: $1.000.000 hoy valen más que $1.000.000 en 12 meses.
+          A r=1%/m, $1M en 12m vale hoy: $887.449.</span><br><br>
+          <span class="hi-w">Renta perpetua:</span> VP = C/r  &nbsp;  <span class="hi-w">Renta finita:</span> VP = C · (1−(1+r)^-n)/r
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="color:var(--C)">⑦ Resumen Conceptual: ¿Qué hace diferente a cada instrumento?</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1rem">
+        <div>
+          <div style="color:var(--C);font-weight:600;margin-bottom:.6rem;font-size:.85rem">Crédito Prendario</div>
+          <div style="font-size:.78rem;color:var(--text2);line-height:1.8">
+            ✓ Disponés el bien <strong>desde el día 1</strong><br>
+            ✓ Installment <strong>fija en pesos nominales</strong> → se licúa con inflación<br>
+            ✓ En alta inflación: la tasa real efectiva cae y puede ser negativa<br>
+            ✗ Requiere <strong>entrada mínima alta</strong> (≥50%)<br>
+            ✗ Tasa nominal inicial muy alta (TNA 100-150%)<br>
+            ✗ <strong>Riesgo de tasa</strong> si se renegocian installments o hay indexación<br>
+            ✗ Exposición al riesgo bancario / regulatorio
+          </div>
+        </div>
+        <div>
+          <div style="color:var(--P);font-weight:600;margin-bottom:.6rem;font-size:.85rem">Plan de Ahorro</div>
+          <div style="font-size:.78rem;color:var(--text2);line-height:1.8">
+            ✓ <strong>Installment real constante</strong> → no hay licuación ni carga financiera extra<br>
+            ✓ <strong>Seguro de precio</strong> del auto en términos reales<br>
+            ✓ Sin requisito de entrada alta<br>
+            ✓ No depende de sistema bancario<br>
+            ✗ <strong>No disponés el auto hasta la adjudicación</strong><br>
+            ✗ Adjudicación incierta → horizonte variable<br>
+            ✗ <strong>Riesgo de la administradora</strong> (quiebra, fraude)<br>
+            ✗ Nominal installment rises → pressure on monthly budget
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <span>Model financiero: Sistema Francés · Fisher · VAN · Rentas · Costo de Oportunidad</span>
+  <span>Data inflación: INDEC IPC — Base para calibración de escenarios</span>
+  <span>Data Science Portfolio · Economics & Finance · Argentina</span>
+</footer>
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT — ENGINE FINANCIERO COMPLETO
+══════════════════════════════════════════════════════════════ -->
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// 0. CHART.JS DEFAULTS
+// ═══════════════════════════════════════════════════════════════════
+Chart.defaults.color = '#4d5673';
+Chart.defaults.font.family = "'JetBrains Mono', monospace";
+Chart.defaults.font.size = 10;
+Chart.defaults.plugins.legend.labels.boxWidth = 8;
+Chart.defaults.plugins.legend.labels.padding = 12;
+
+const C_COLOR = '#00d4ff';
+const P_COLOR = '#ff6b35';
+const W_COLOR = '#ffd93d';
+const G_COLOR = '#00e896';
+const BAD_COLOR = '#ff4757';
+
+// ═══════════════════════════════════════════════════════════════════
+// 1. MOTOR FINANCIERO
+// ═══════════════════════════════════════════════════════════════════
+
+function installmentFrancesa(capital, tm, plazo) {
+  if (tm < 1e-10) return capital / plazo;
+  return capital * tm * Math.pow(1+tm,plazo) / (Math.pow(1+tm,plazo)-1);
+}
+
+function vpn(rate, flows) {
+  return flows.reduce((s,f,t) => s + f/Math.pow(1+rate,t), 0);
+}
+
+function fisherTasaReal(tNom, inf) {
+  return (1+tNom)/(1+inf)-1;
+}
+
+function deflactar(flujos, infM) {
+  return flujos.map((f,t) => f / Math.pow(1+infM,t));
+}
+
+// Tabla de amortización completa (sistema francés)
+function tablaAmort(capital, tm, plazo) {
+  let saldo = capital;
+  const rows = [];
+  const installment = installmentFrancesa(capital, tm, plazo);
+  for (let t=1; t<=plazo; t++) {
+    const interes = saldo * tm;
+    const amort = installment - interes;
+    saldo = Math.max(0, saldo - amort);
+    rows.push({ t, installment, interes, amort, saldo, pctSaldo: saldo/capital*100 });
+  }
+  return rows;
+}
+
+// VP crédito en pesos constantes
+function vpCredito(entrada_pct, tna, plazo, infM, tasaDcto) {
+  const precio = getPrecio();
+  const entrada = precio * entrada_pct;
+  const capital = precio * (1-entrada_pct);
+  const tm = tna/12;
+  const installment = installmentFrancesa(capital, tm, plazo);
+  const flujos = [entrada, ...Array(plazo).fill(installment)];
+  const flujosDef = flujos.map((f,t) => f/Math.pow(1+infM,t));
+  return vpn(tasaDcto, flujosDef);
+}
+
+// VP plan de ahorro en pesos constantes (renta constante real)
+function vpPlan(pctInstallment, plazoPa, mesAdj, infM, tasaDcto) {
+  const precio = getPrecio();
+  const installmentReal = pctInstallment * precio; // constante en pesos reales
+  // VP de la renta constante real (anuidad de installmentReal por plazoPa periodos)
+  const vpInstallments = installmentReal * Array.from({length:plazoPa+1},(_,t)=>1/Math.pow(1+tasaDcto,t)).reduce((a,b)=>a+b,0);
+  // Costo de espera (proxy: 85k/mes constante real hasta adjudicación)
+  const costoEsperaMes = 85_000;
+  const vpEspera = Array.from({length:mesAdj},(_,t)=>costoEsperaMes/Math.pow(1+tasaDcto,t)).reduce((a,b)=>a+b,0);
+  return vpInstallments + vpEspera;
+}
+
+// Flujos acumulados en pesos constantes (para gráfico de evolución)
+function flujosAcumCredito(entrada_pct, tna, plazo, infM) {
+  const precio = getPrecio();
+  const entrada = precio*entrada_pct;
+  const capital = precio*(1-entrada_pct);
+  const tm = tna/12;
+  const installment = installmentFrancesa(capital, tm, plazo);
+  let acum = 0;
+  const serie = [];
+  for (let t=0; t<=plazo; t++) {
+    const pago = t===0 ? entrada : installment;
+    const pagoReal = pago/Math.pow(1+infM,t);
+    acum += pagoReal;
+    serie.push(acum);
+  }
+  return serie;
+}
+
+function flujosAcumPlan(pctInstallment, plazoPa, infM) {
+  const precio = getPrecio();
+  let acum = 0;
+  const serie = [];
+  for (let t=0; t<=plazoPa; t++) {
+    const installmentReal = pctInstallment * precio; // constante en términos reales
+    acum += installmentReal;
+    serie.push(acum);
+  }
+  return serie;
+}
+
+// Costo de oportunidad FCI
+function costoOportunidadFCI(pctInstallment, plazoPa, tFCI, infM) {
+  const precio = getPrecio();
+  // Acumulo invirtiendo las mismas installments en FCI
+  let capital = 0;
+  const serieFCI = [];
+  const serieAuto = [];
+  for (let t=0; t<=plazoPa; t++) {
+    const installmentNom = pctInstallment * precio * Math.pow(1+infM,t);
+    capital = capital*(1+tFCI/100) + installmentNom;
+    const precioAutoNom = precio * Math.pow(1+infM,t);
+    serieFCI.push(capital/Math.pow(1+infM,t));   // deflactado
+    serieAuto.push(precioAutoNom/Math.pow(1+infM,t)); // = precio constante
+  }
+  return { serieFCI, serieAuto };
+}
+
+// Break-even de inflación (cuándo crédito = plan temp)
+function breakEvenInflacion(entrada_pct, tna, plazo, pctInstallment, plazoPa, mesAdj, tasaDcto) {
+  // Binary search over inflation
+  let lo=0.001, hi=0.30;
+  for (let i=0; i<100; i++) {
+    const mid = (lo+hi)/2;
+    const vc = vpCredito(entrada_pct, tna, plazo, mid, tasaDcto);
+    const vp = vpPlan(pctInstallment, plazoPa, mesAdj, mid, tasaDcto);
+    if (vc > vp) lo = mid; else hi = mid;
+  }
+  return (lo+hi)/2;
+}
+
+function getPrecio() {
+  return parseInt(document.getElementById('sPrecio').value) * 1_000_000;
+}
+function fmtM(v) { return '$' + (v/1e6).toFixed(2) + 'M'; }
+function fmtPct(v) { return (v*100).toFixed(1) + '%'; }
+
+// ═══════════════════════════════════════════════════════════════════
+// 2. CHARTS — inicialización
+// ═══════════════════════════════════════════════════════════════════
+const gOpts = {
+  responsive:true, maintainAspectRatio:false,
+  plugins:{legend:{position:'top'}},
+  interaction:{mode:'index',intersect:false}
+};
+
+const chartFlujos = new Chart(document.getElementById('chartFlujos'), {
+  type:'line', options:{...gOpts,
+    scales:{
+      x:{grid:{color:'#1e2333'},title:{display:true,text:'Mes'}},
+      y:{grid:{color:'#1e2333'},ticks:{callback:v=>'$'+(v/1e6).toFixed(1)+'M'}}
+    }
+  },
+  data:{labels:[],datasets:[
+    {label:'Crédito',borderColor:C_COLOR,backgroundColor:'rgba(0,212,255,.06)',fill:true,borderWidth:2,pointRadius:0,tension:.4},
+    {label:'Plan adj.temprana',borderColor:P_COLOR,backgroundColor:'rgba(255,107,53,.06)',fill:true,borderWidth:2,pointRadius:0,tension:.4,borderDash:[5,3]},
+    {label:'Plan adj.tardía',borderColor:'rgba(255,107,53,.5)',backgroundColor:'transparent',fill:false,borderWidth:1.5,pointRadius:0,tension:.4,borderDash:[2,4]},
+  ]}
+});
+
+const chartInstallment = new Chart(document.getElementById('chartInstallment'), {
+  type:'line', options:{...gOpts,
+    plugins:{legend:{position:'top'}},
+    scales:{
+      x:{grid:{color:'#1e2333'},ticks:{maxTicksLimit:8}},
+      y:{grid:{color:'#1e2333'},ticks:{callback:v=>'$'+(v/1e3).toFixed(0)+'k'}}
+    }
+  },
+  data:{labels:[],datasets:[
+    {label:'Installment real crédito',borderColor:C_COLOR,backgroundColor:'transparent',borderWidth:2,pointRadius:0,tension:.3},
+    {label:'Installment real plan (constante)',borderColor:P_COLOR,backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,borderDash:[5,3]},
+  ]}
+});
+
+const chartComposicion = new Chart(document.getElementById('chartComposicion'), {
+  type:'bar', options:{...gOpts,
+    indexAxis:'y',
+    plugins:{legend:{position:'top'}},
+    scales:{
+      x:{grid:{color:'#1e2333'},stacked:true,ticks:{callback:v=>'$'+(v/1e6).toFixed(0)+'M'}},
+      y:{grid:{display:false},stacked:true}
+    }
+  },
+  data:{labels:['Crédito','Plan temp.','Plan tard.'],datasets:[
+    {label:'Installments (pesos const.)',data:[0,0,0],backgroundColor:['rgba(0,212,255,.5)','rgba(255,107,53,.5)','rgba(255,107,53,.35)'],borderWidth:0},
+    {label:'Costo espera / intereses',data:[0,0,0],backgroundColor:['rgba(255,71,87,.5)','rgba(255,217,61,.4)','rgba(255,217,61,.6)'],borderWidth:0},
+  ]}
+});
+
+const chartOportunidad = new Chart(document.getElementById('chartOportunidad'), {
+  type:'line', options:{...gOpts,
+    scales:{
+      x:{grid:{color:'#1e2333'},title:{display:true,text:'Mes'}},
+      y:{grid:{color:'#1e2333'},ticks:{callback:v=>'$'+(v/1e6).toFixed(1)+'M'}}
+    }
+  },
+  data:{labels:[],datasets:[
+    {label:'Acumulado en FCI (deflactado)',borderColor:G_COLOR,backgroundColor:'rgba(0,232,150,.06)',fill:true,borderWidth:2,pointRadius:0,tension:.4},
+    {label:'Precio auto (constante)',borderColor:W_COLOR,backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,borderDash:[6,4]},
+  ]}
+});
+
+// Amort donut
+const chartAmortDonut = new Chart(document.getElementById('chartAmortDonut'), {
+  type:'doughnut',
+  data:{labels:['Intereses totales','Capital amortizado'],datasets:[{
+    data:[0,0],
+    backgroundColor:['rgba(255,71,87,.7)','rgba(0,212,255,.7)'],
+    borderColor:['#ff4757','#00d4ff'],borderWidth:2,hoverOffset:6
+  }]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'65%',
+    plugins:{legend:{position:'right',labels:{font:{size:9}}}}}
+});
+
+// Chart PA installments (amortización)
+const chartPAInstallments = new Chart(document.getElementById('chartPAInstallments'), {
+  type:'bar', options:{
+    responsive:true,maintainAspectRatio:false,
+    interaction:{mode:'index'},
+    scales:{
+      x:{grid:{color:'#1e2333'},ticks:{maxTicksLimit:12}},
+      y:{grid:{color:'#1e2333'},ticks:{callback:v=>'$'+(v/1e3).toFixed(0)+'k'}}
+    },
+    plugins:{legend:{position:'top'}}
+  },
+  data:{labels:[],datasets:[
+    {label:'Installment nominal',data:[],backgroundColor:'rgba(255,107,53,.5)',borderColor:P_COLOR,borderWidth:1},
+    {label:'Installment real (constante)',data:[],backgroundColor:'rgba(255,107,53,.15)',borderColor:'rgba(255,107,53,.4)',borderWidth:1,borderDash:[4,3]},
+  ]}
+});
+
+// Sensibilidad
+const chartSens = new Chart(document.getElementById('chartSens'), {
+  type:'line', options:{...gOpts,
+    scales:{
+      x:{grid:{color:'#1e2333'},title:{display:true,text:'Inflación mensual'}},
+      y:{grid:{color:'#1e2333'},ticks:{callback:v=>'$'+(v/1e6).toFixed(1)+'M'}}
+    }
+  },
+  data:{labels:[],datasets:[
+    {label:'VP Crédito',borderColor:C_COLOR,backgroundColor:'transparent',borderWidth:2,pointRadius:3,tension:.3},
+    {label:'VP Plan adj.temp.',borderColor:P_COLOR,backgroundColor:'transparent',borderWidth:2,pointRadius:3,tension:.3},
+    {label:'VP Plan adj.tard.',borderColor:'rgba(255,107,53,.5)',backgroundColor:'transparent',borderWidth:1.5,pointRadius:2,tension:.3,borderDash:[5,3]},
+  ]}
+});
+
+// Adjudicación
+const chartAdjMes = new Chart(document.getElementById('chartAdjMes'), {
+  type:'line', options:{...gOpts,
+    scales:{
+      x:{grid:{color:'#1e2333'},title:{display:true,text:'Mes de adjudicación'}},
+      y:{grid:{color:'#1e2333'},ticks:{callback:v=>'$'+(v/1e6).toFixed(1)+'M'}}
+    }
+  },
+  data:{labels:[],datasets:[
+    {label:'VP Plan según mes adj.',borderColor:P_COLOR,backgroundColor:'rgba(255,107,53,.1)',fill:true,borderWidth:2,pointRadius:2,tension:.3},
+    {label:'VP Crédito (referencia)',borderColor:C_COLOR,backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,borderDash:[6,4]},
+  ]}
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// 3. UPDATE PRINCIPAL
+// ═══════════════════════════════════════════════════════════════════
+let seriesVisible = {cred:true, pat:true, pal:true};
+let LAST_STATE = {};
+
+function update() {
+  const precio   = getPrecio();
+  const entPct   = parseInt(document.getElementById('sEntrada').value)/100;
+  const tna      = parseInt(document.getElementById('sTNA').value)/100;
+  const plazo    = parseInt(document.getElementById('sPlazo').value);
+  const pctInstallment = parseFloat(document.getElementById('sPctInstallment').value)/100;
+  const plazoPa  = parseInt(document.getElementById('sPlazoPa').value);
+  const adjT     = parseInt(document.getElementById('sAdjT').value);
+  const adjL     = parseInt(document.getElementById('sAdjL').value);
+  const infM     = parseFloat(document.getElementById('sInf').value)/100;
+  const tasaDcto = parseFloat(document.getElementById('sDcto').value)/100;
+  const tFCI     = parseFloat(document.getElementById('sFCI').value);
+
+  // Actualizar displays
+  document.getElementById('dPrecio').textContent = '$'+precio.toLocaleString('es-AR');
+  document.getElementById('dEntrada').textContent = (entPct*100).toFixed(0)+'%';
+  document.getElementById('dTNA').textContent = (tna*100).toFixed(0)+'%';
+  document.getElementById('dPlazo').textContent = plazo+'m';
+  document.getElementById('dPctInstallment').textContent = (pctInstallment*100).toFixed(1)+'%';
+  document.getElementById('dPlazoPa').textContent = plazoPa+'m';
+  document.getElementById('dAdjT').textContent = 'mes '+adjT;
+  document.getElementById('dAdjL').textContent = 'mes '+adjL;
+  document.getElementById('dInf').textContent = (infM*100).toFixed(1)+'%/m (~'+(((1+infM)**12-1)*100).toFixed(0)+'%/a)';
+  document.getElementById('dDcto').textContent = (tasaDcto*100).toFixed(2)+'%/m';
+  document.getElementById('dFCI').textContent = tFCI.toFixed(2)+'%/m';
+
+  const tm = tna/12;
+  const trMens = fisherTasaReal(tm, infM);
+  const trAnual = (Math.pow(1+trMens,12)-1);
+
+  const VPC  = vpCredito(entPct, tna, plazo, infM, tasaDcto);
+  const VPPT = vpPlan(pctInstallment, plazoPa, adjT, infM, tasaDcto);
+  const VPPL = vpPlan(pctInstallment, plazoPa, adjL, infM, tasaDcto);
+
+  // KPIs
+  document.getElementById('kVPCred').textContent = fmtM(VPC);
+  document.getElementById('kVPPAT').textContent = fmtM(VPPT);
+  document.getElementById('kVPPAL').textContent = fmtM(VPPL);
+  document.getElementById('kTasaReal').textContent = fmtPct(trAnual);
+
+  const beInf = breakEvenInflacion(entPct, tna, plazo, pctInstallment, plazoPa, adjT, tasaDcto);
+  document.getElementById('kBreak').textContent = fmtPct(beInf)+'/m';
+
+  // Veredicto
+  const minVP = Math.min(VPC, VPPT, VPPL);
+  const vBox = document.getElementById('verdictBox');
+  const vTitle = document.getElementById('verdictTitle');
+  const vBody = document.getElementById('verdictBody');
+  if (VPC <= VPPT && VPC <= VPPL) {
+    vBox.className='verdict-box win-c';
+    vTitle.textContent = '✓ Conviene el CRÉDITO PRENDARIO';
+    vBody.textContent = `El crédito tiene el menor costo en VP ($${(VPC/1e6).toFixed(2)}M). Esto ocurre cuando la inflación supera el ${(beInf*100).toFixed(1)}%/mes, licuando la deuda a tasa real negativa.`;
+  } else if (VPPT <= VPC && VPPT <= VPPL) {
+    vBox.className='verdict-box win-p';
+    vTitle.textContent = '✓ Conviene PLAN DE AHORRO (adj. temprana)';
+    vBody.textContent = `El plan con adjudicación temprana (mes ${adjT}) es ${fmtM(VPC-VPPT)} más barato en VP que el crédito. La inflación actual (${(infM*100).toFixed(1)}%/m) no licúa suficiente la deuda del crédito.`;
+  } else {
+    vBox.className='verdict-box win-p';
+    vTitle.textContent = '✓ Conviene PLAN (pero tardío es el peor)';
+    vBody.textContent = `Ningún escenario favorece el plan tardío vs temprano. La espera adicional de ${adjL-adjT} meses suma $${((VPPL-VPPT)/1e6).toFixed(2)}M de costo de oportunidad.`;
+  }
+
+  // ── Chart Flujos acumulados
+  const maxMonths = Math.max(plazo, plazoPa);
+  const labels = Array.from({length:maxMonths+1}, (_,i)=>i);
+  const acumC = flujosAcumCredito(entPct, tna, plazo, infM);
+  const acumPT = flujosAcumPlan(pctInstallment, plazoPa, infM);
+  const acumPL = flujosAcumPlan(pctInstallment, plazoPa, infM); // mismo flujo, diferente horizonte
+
+  // Extender arrays al mismo largo
+  const padC  = [...acumC,  ...Array(maxMonths-plazo).fill(acumC[acumC.length-1])];
+  const padPT = [...acumPT, ...Array(Math.max(0,maxMonths-plazoPa)).fill(acumPT[acumPT.length-1])];
+
+  chartFlujos.data.labels = labels;
+  chartFlujos.data.datasets[0].data = seriesVisible.cred ? padC  : [];
+  chartFlujos.data.datasets[1].data = seriesVisible.pat  ? padPT : [];
+  chartFlujos.data.datasets[2].data = seriesVisible.pal  ? padPT : [];
+  chartFlujos.update('none');
+
+  // ── Chart installment mensual real
+  const installmentNom = installmentFrancesa(precio*(1-entPct), tm, plazo);
+  const installmentsRealC = Array.from({length:plazo}, (_,t)=> installmentNom/Math.pow(1+infM,t+1));
+  const installmentRealP  = pctInstallment * precio;
+  const installmentsP     = Array.from({length:plazoPa}, ()=> installmentRealP);
+  const lblsC = Array.from({length:Math.max(plazo,plazoPa)},(_,i)=>i+1);
+  const padCC = [...installmentsRealC, ...Array(Math.max(0,plazoPa-plazo)).fill(null)];
+  const padCP = [...installmentsP,     ...Array(Math.max(0,plazo-plazoPa)).fill(null)];
+  chartInstallment.data.labels = lblsC;
+  chartInstallment.data.datasets[0].data = padCC;
+  chartInstallment.data.datasets[1].data = padCP;
+  chartInstallment.update('none');
+
+  // ── Composición del costo
+  const installmentRealCredTotal = Array.from({length:plazo},(_,t)=>installmentNom/Math.pow(1+infM,t+1)).reduce((a,b)=>a+b,0);
+  const entradaReal = precio*entPct;
+  const interesTotal = installmentNom*plazo - precio*(1-entPct); // total intereses nominales
+  const interesVPReal = installmentRealCredTotal + entradaReal - precio; // aprox
+
+  const vpInstallmentsSoloPT = VPPT - Array.from({length:adjT},(_,t)=>85000/Math.pow(1+tasaDcto,t)).reduce((a,b)=>a+b,0);
+  const vpEsperaPT = VPPT - vpInstallmentsSoloPT;
+  const vpInstallmentsSoloPL = VPPL - Array.from({length:adjL},(_,t)=>85000/Math.pow(1+tasaDcto,t)).reduce((a,b)=>a+b,0);
+  const vpEsperaPL = VPPL - vpInstallmentsSoloPL;
+
+  chartComposicion.data.datasets[0].data = [installmentRealCredTotal+entradaReal, vpInstallmentsSoloPT, vpInstallmentsSoloPL];
+  chartComposicion.data.datasets[1].data = [Math.max(0,VPC-(installmentRealCredTotal+entradaReal)), vpEsperaPT, vpEsperaPL];
+  chartComposicion.update('none');
+
+  // ── Costo oportunidad FCI
+  const { serieFCI, serieAuto } = costoOportunidadFCI(pctInstallment, plazoPa, tFCI, infM);
+  chartOportunidad.data.labels = Array.from({length:plazoPa+1},(_,i)=>i);
+  chartOportunidad.data.datasets[0].data = serieFCI;
+  chartOportunidad.data.datasets[1].data = serieAuto;
+  chartOportunidad.update('none');
+
+  // ── Tabla amortización
+  const tablaRows = tablaAmort(precio*(1-entPct), tm, plazo);
+  const totalInteres = tablaRows.reduce((s,r)=>s+r.interes,0);
+  const totalAmort   = tablaRows.reduce((s,r)=>s+r.amort,0);
+
+  document.getElementById('pPctInt').textContent  = fmtM(totalInteres);
+  document.getElementById('pPctAmort').textContent = fmtM(totalAmort);
+  document.getElementById('pCostoFin').textContent = ((totalInteres/(precio*(1-entPct)))*100).toFixed(0)+'%';
+  document.getElementById('barInt').style.width   = Math.min(100,(totalInteres/(totalInteres+totalAmort))*100)+'%';
+  document.getElementById('barAmort').style.width = Math.min(100,(totalAmort/(totalInteres+totalAmort))*100)+'%';
+
+  chartAmortDonut.data.datasets[0].data = [totalInteres, totalAmort];
+  chartAmortDonut.update('none');
+
+  const tbody = document.getElementById('amortBody');
+  tbody.innerHTML = tablaRows.map(r=>`
+    <tr>
+      <td class="num">${r.t}</td>
+      <td class="num-c">$${(r.installment/1e3).toFixed(0)}k</td>
+      <td class="num-b">$${(r.interes/1e3).toFixed(0)}k</td>
+      <td class="num-g">$${(r.amort/1e3).toFixed(0)}k</td>
+      <td class="num">$${(r.saldo/1e6).toFixed(2)}M</td>
+      <td class="num" style="color:var(--text2)">$${(r.installment/Math.pow(1+infM,r.t)/1e3).toFixed(0)}k</td>
+      <td class="num" style="color:${r.pctSaldo>80?'var(--bad)':r.pctSaldo>40?'var(--warn)':'var(--good)'}">${r.pctSaldo.toFixed(1)}%</td>
+    </tr>`).join('');
+
+  // ── Chart PA installments
+  const lblPA = Array.from({length:plazoPa+1},(_,i)=>i);
+  chartPAInstallments.data.labels = lblPA;
+  chartPAInstallments.data.datasets[0].data = lblPA.map(t=> pctInstallment*precio*Math.pow(1+infM,t));
+  chartPAInstallments.data.datasets[1].data = lblPA.map(()=> pctInstallment*precio);
+  chartPAInstallments.update('none');
+
+  // ── Sensibilidad inflación
+  const infRanges = [];
+  for(let i=1;i<=25;i+=0.5) infRanges.push(i/100);
+  chartSens.data.labels = infRanges.map(v=>(v*100).toFixed(1)+'%');
+  chartSens.data.datasets[0].data = infRanges.map(inf=>vpCredito(entPct,tna,plazo,inf,tasaDcto));
+  chartSens.data.datasets[1].data = infRanges.map(inf=>vpPlan(pctInstallment,plazoPa,adjT,inf,tasaDcto));
+  chartSens.data.datasets[2].data = infRanges.map(inf=>vpPlan(pctInstallment,plazoPa,adjL,inf,tasaDcto));
+  chartSens.update('none');
+
+  // ── Chart mes de adjudicación
+  const adjMonths = Array.from({length:50},(_,i)=>i+3);
+  chartAdjMes.data.labels = adjMonths;
+  chartAdjMes.data.datasets[0].data = adjMonths.map(m=>vpPlan(pctInstallment,plazoPa,m,infM,tasaDcto));
+  chartAdjMes.data.datasets[1].data = Array(adjMonths.length).fill(VPC);
+  chartAdjMes.update('none');
+
+  // ── Heatmap TNA x Inflación
+  buildHeatmap(entPct, plazo, pctInstallment, plazoPa, adjT, tasaDcto);
+
+  // ── Tabla sensibilidad escenarios
+  const escenarios = [
+    {nombre:'Muy baja',inf:0.02},{nombre:'Baja',inf:0.035},{nombre:'Moderada',inf:0.05},
+    {nombre:'Alta',inf:0.07},{nombre:'Muy alta',inf:0.10},{nombre:'Hiperinf.',inf:0.15},
+    {nombre:'Mega-hiperinf.',inf:0.20},{nombre:'Configurada',inf:infM}
+  ];
+  const sensBody = document.getElementById('sensBody');
+  sensBody.innerHTML = escenarios.map(e=>{
+    const vc  = vpCredito(entPct,tna,plazo,e.inf,tasaDcto);
+    const vpt = vpPlan(pctInstallment,plazoPa,adjT,e.inf,tasaDcto);
+    const vpl = vpPlan(pctInstallment,plazoPa,adjL,e.inf,tasaDcto);
+    const diff = vc-vpt;
+    const best = vc<vpt&&vc<vpl?'Crédito':vpt<vc&&vpt<vpl?'Plan temp.':'Plan tard.';
+    const infA = ((1+e.inf)**12-1)*100;
+    return `<tr>
+      <td><strong>${e.nombre}</strong></td>
+      <td class="num">${(e.inf*100).toFixed(1)}%</td>
+      <td class="num">${infA.toFixed(0)}%</td>
+      <td class="num-c">${fmtM(vc)}</td>
+      <td class="num-p">${fmtM(vpt)}</td>
+      <td class="num-p" style="opacity:.7">${fmtM(vpl)}</td>
+      <td class="${diff>0?'num-p':'num-c'}">${diff>0?'+':''}${fmtM(diff)}</td>
+      <td><span style="color:${best==='Crédito'?'var(--C)':'var(--P)'}">✓ ${best}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function buildHeatmap(entPct, plazo, pctInstallment, plazoPa, adjT, tasaDcto) {
+  const tnas = [60,80,100,120,140,160,200];
+  const infs = [1,2,3,4,5,7,10,15,20,25];
+
+  const head = document.getElementById('heatmapHead');
+  head.innerHTML = '<th style="font-size:.6rem">TNA \\ Inf/m</th>' +
+    infs.map(i=>`<th style="text-align:center;font-size:.6rem">${i}%</th>`).join('');
+
+  const body = document.getElementById('heatmapBody');
+  body.innerHTML = tnas.map(tna=>{
+    return `<tr><td style="font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--C)">${tna}%</td>` +
+      infs.map(inf=>{
+        const infM = inf/100;
+        const vc = vpCredito(entPct, tna/100, plazo, infM, tasaDcto);
+        const vpt = vpPlan(pctInstallment, plazoPa, adjT, infM, tasaDcto);
+        const diff = (vc-vpt)/vc;
+        let bg, color, label;
+        if (Math.abs(diff) < 0.05) {
+          bg='rgba(255,217,61,.15)'; color='var(--warn)'; label='≈';
+        } else if (vc < vpt) {
+          const int = Math.min(0.6, Math.abs(diff)*2);
+          bg=`rgba(0,212,255,${int*0.4})`; color='var(--C)'; label='C';
+        } else {
+          const int = Math.min(0.6, Math.abs(diff)*2);
+          bg=`rgba(255,107,53,${int*0.5})`; color='var(--P)'; label='PA';
+        }
+        return `<td style="text-align:center;background:${bg};color:${color};font-family:'JetBrains Mono',monospace;font-size:.62rem;padding:.4rem .3rem">${label}</td>`;
+      }).join('')+'</tr>';
+  }).join('');
+}
+
+function toggleSerie(key) {
+  seriesVisible[key] = !seriesVisible[key];
+  const btns = {cred:'togCred', pat:'togPAT', pal:'togPAL'};
+  const classes = {cred:'on-c', pat:'on-p', pal:'on-p'};
+  const btn = document.getElementById(btns[key]);
+  if (seriesVisible[key]) btn.classList.add(classes[key]);
+  else btn.classList.remove(classes[key]);
+  update();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// 4. EVENT LISTENERS
+// ═══════════════════════════════════════════════════════════════════
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  event.target.classList.add('active');
+  update();
+}
+
+['sPrecio','sEntrada','sTNA','sPlazo','sPctInstallment','sPlazoPa','sAdjT','sAdjL','sInf','sDcto','sFCI']
+  .forEach(id=>document.getElementById(id).addEventListener('input', update));
+
+// Init
+update();
+</script>
+</body>
+</html>

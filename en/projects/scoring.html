@@ -1,0 +1,326 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Insurance Fraud Detection</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;1,300&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#111111;--ink2:#262626;--muted:#6b7280;--paper:#ffffff;--paper2:#f7f7f8;--accent:#111111;--accent2:#7a7a7a;--border:#e5e7eb;--white:#ffffff;--code-bg:#111827}
+html{scroll-behavior:smooth}
+body{font-family:"DM Sans",sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 2.2rem;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(17,17,17,.08);box-shadow:0 8px 24px rgba(17,17,17,.04)}
+.nav-logo{font-family:"Fraunces",serif;font-size:1.05rem;font-weight:300;color:var(--ink);text-decoration:none}
+.nav-back{font-size:.78rem;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:6px;transition:color .2s;letter-spacing:.04em}
+.nav-back:hover{color:#111}
+.container{max-width:960px;margin:0 auto;padding:0 2rem}
+/* HERO */
+.proj-hero{padding:9rem 2rem 5rem;background:linear-gradient(180deg,#111111 0%, #171717 100%);position:relative;overflow:hidden}
+.proj-hero::before{content:"";position:absolute;top:-100px;right:-100px;width:450px;height:450px;border-radius:50%;background:rgba(255,255,255,.04);pointer-events:none}
+.proj-hero::after{content:"";position:absolute;bottom:-60px;left:5%;width:250px;height:250px;border-radius:50%;background:rgba(255,255,255,.03);pointer-events:none}
+.proj-tag{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.72);margin-bottom:1rem;display:block;opacity:0;animation:fadeUp .7s ease .1s forwards;font-weight:700}
+.proj-title{font-family:"Fraunces",serif;font-size:clamp(2.4rem,5vw,4rem);font-weight:300;color:var(--white);line-height:1.1;margin-bottom:.9rem;opacity:0;animation:fadeUp .7s ease .22s forwards}
+.proj-title em{font-style:italic;color:rgba(255,255,255,.72)}
+.proj-subtitle{font-size:.95rem;color:rgba(255,255,255,.66);max-width:660px;line-height:1.9;margin-bottom:2rem;opacity:0;animation:fadeUp .7s ease .36s forwards}
+.proj-meta{display:flex;gap:2.5rem;flex-wrap:wrap;opacity:0;animation:fadeUp .7s ease .5s forwards;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.10)}
+.meta-item{display:flex;flex-direction:column;gap:3px}
+.meta-label{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.28)}
+.meta-value{font-size:.85rem;color:rgba(255,255,255,.82);font-weight:600}
+/* SECTIONS */
+.proj-section{padding:4.5rem 2rem}
+.proj-section-alt{padding:4.5rem 2rem;background:var(--paper2)}
+
+.section-label{font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;color:#111;margin-bottom:.7rem}
+.section-title{font-family:"Fraunces",serif;font-size:clamp(1.6rem,3vw,2.2rem);font-weight:300;color:var(--ink);margin-bottom:1.2rem;line-height:1.2}
+
+.section-title em,.section-title-light em{font-style:italic;color:#7a7a7a}
+.prose{font-size:.91rem;color:var(--muted);line-height:1.85;margin-bottom:.9rem}
+
+/* CALLOUTS */
+.callout{border:1px solid rgba(17,17,17,.08);border-left:4px solid #111;background:#fff;padding:1.35rem 1.55rem;border-radius:16px;margin:1.5rem 0;box-shadow:0 10px 24px rgba(17,17,17,.04)}
+.callout-title{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#111;margin-bottom:.4rem;font-weight:600}
+.callout p{font-size:.88rem;color:var(--ink2);line-height:1.72}
+
+.callout-warn .callout-title{color:#6b7280}
+.callout-good{border-left-color:#111}
+.callout-good .callout-title{color:#111}
+/* CODE */
+
+/* IMAGES */
+.img-block{margin:2rem 0}
+.img-block img{width:100%;border-radius:20px;border:1px solid rgba(17,17,17,.08);cursor:zoom-in;transition:box-shadow .2s;display:block;background:#fff}
+.img-block img:hover{box-shadow:0 8px 32px rgba(0,0,0,.12)}
+.img-caption{font-size:.75rem;color:var(--muted);text-align:center;margin-top:.6rem;letter-spacing:.02em}
+
+/* METRICS ROW */
+.metrics-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin:2rem 0}
+.metric-card{background:#fff;border:1px solid rgba(17,17,17,.08);padding:1.35rem;border-radius:18px;text-align:center;box-shadow:0 10px 24px rgba(17,17,17,.04)}
+.metric-card.dark{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.10)}
+.metric-val{font-family:"Fraunces",serif;font-size:1.9rem;font-weight:300;color:#111;line-height:1}
+.metric-val.light{color:#d1d5db}
+.metric-label{font-size:.68rem;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-top:.3rem}
+.metric-label.light{color:rgba(255,255,255,.4)}
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.85rem}
+.data-table th{background:var(--ink);color:rgba(255,255,255,.78);padding:.8rem 1rem;text-align:left;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+.data-table td{padding:.75rem 1rem;border-bottom:1px solid rgba(52,64,84,.08);color:var(--ink2)}
+.data-table tr:nth-child(even) td{background:rgba(0,0,0,.02)}
+.data-table td.num{font-family:"DM Mono",monospace;font-size:.82rem;text-align:right}
+.pos{color:#111;font-weight:600}.neg{color:var(--accent);font-weight:600}
+/* TAGS */
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:1.2rem 0}
+.tag{font-size:.68rem;padding:6px 11px;background:var(--paper);border:1px solid rgba(52,64,84,.08);color:var(--ink2);border-radius:999px;letter-spacing:.03em}
+
+/* FEATURES */
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin:1.5rem 0}
+.feature{background:#fff;border:1px solid rgba(17,17,17,.08);padding:1.35rem;border-radius:18px;box-shadow:0 10px 24px rgba(17,17,17,.04)}
+.feature-icon{font-size:1.3rem;margin-bottom:.5rem}
+.feature-title{font-size:.86rem;font-weight:600;color:var(--ink);margin-bottom:.3rem}
+.feature-desc{font-size:.8rem;color:var(--muted);line-height:1.6}
+/* NAV FOOTER */
+.proj-footer-nav{padding:2.8rem 2rem;background:var(--ink);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.pfn-link{color:rgba(255,255,255,.45);text-decoration:none;font-size:.82rem;letter-spacing:.05em;transition:color .2s;display:flex;align-items:center;gap:5px}
+.pfn-link:hover{color:#e5e7eb)}
+footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.04);padding:1.8rem 2rem;text-align:center}
+footer p{font-size:.72rem;color:rgba(255,255,255,.2);letter-spacing:.05em}
+/* LIGHTBOX */
+.lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:999;align-items:center;justify-content:center;cursor:zoom-out}
+.lb.open{display:flex}.lb img{max-width:94vw;max-height:92vh;object-fit:contain;border-radius:4px}
+.lb-x{position:absolute;top:1.2rem;right:1.8rem;color:rgba(255,255,255,.55);font-size:2rem;cursor:pointer;line-height:1}
+/* ANIM */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+.project-summary .feature-icon{
+  font-family:"DM Mono",monospace;
+  font-size:.72rem;
+  letter-spacing:.12em;
+  color:var(--accent);
+  background:rgba(178,106,69,.08);
+  border:1px solid rgba(178,106,69,.14);
+  width:34px;
+  height:34px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:999px;
+  margin-bottom:.8rem;
+}
+.project-summary .features{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:820px){.project-summary .features{grid-template-columns:1fr}}
+
+@media(max-width:720px){.img-grid-2{grid-template-columns:1fr}.proj-meta{gap:1.2rem}.container{padding:0 1.2rem}nav{padding:.8rem 1rem}}
+
+.nb-strip{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+  background:var(--ink);border-radius:6px;padding:1.2rem 1.6rem;margin:2rem 0}
+.nb-label{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.nb-links{display:flex;gap:.8rem;flex-wrap:wrap}
+.nb-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.75);padding:8px 16px;
+  border-radius:4px;font-size:.8rem;text-decoration:none;transition:all .2s;font-family:"DM Sans",sans-serif}
+.nb-btn:hover{background:rgba(255,255,255,.14);color:var(--white);border-color:rgba(255,255,255,.3)}
+.ds-btn{border-color:rgba(232,160,64,.3);color:#e5e7eb)}
+.ds-btn:hover{background:rgba(232,160,64,.1)}
+
+.nb-strip{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;background:#111;border-radius:16px;padding:1.2rem 1.4rem;margin:2rem 0}
+.nb-label{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.nb-links{display:flex;gap:.8rem;flex-wrap:wrap}
+.nb-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.8);padding:8px 16px;border-radius:10px;font-size:.8rem;text-decoration:none;transition:all .2s;font-family:"DM Sans",sans-serif}
+.nb-btn:hover{background:rgba(255,255,255,.14);color:var(--white);border-color:rgba(255,255,255,.3)}
+.ds-btn{border-color:rgba(232,160,64,.3);color:#e5e7eb)}
+.ds-btn:hover{background:rgba(232,160,64,.1)}
+.nb-embed{margin:1.6rem 0;border:1px solid rgba(52,64,84,.08);border-radius:18px;overflow:hidden;box-shadow:0 12px 30px rgba(13,21,36,.05);background:#fff}
+.nb-frame{width:100%;height:900px;border:0;background:#fff}
+.nb-explain{font-size:.9rem;color:var(--muted);line-height:1.8;max-width:760px}
+@media(max-width:720px){.nb-frame{height:620px}}
+
+</style></head><body><nav><a href="../index.html" class="nav-logo">IC</a><a href="../index.html" class="nav-back">← Back to portfolio</a></nav>
+<section class="proj-hero">
+  <div class="container">
+    <span class="proj-tag">Project 04 · Python · Riesgo · Machine Learning interpretable</span>
+    <h1 class="proj-title">Insurance<br><em>Fraud</em> Detection</h1>
+    <p class="proj-subtitle">Classification model for insurance fraud detection, prioritizing interpretability and business usefulness. Beyond prediction, the project explains which variables increase risk and how to turn them into an actionable signal.</p>
+    <div class="proj-meta">
+      <div class="meta-item"><span class="meta-label">Language</span><span class="meta-value">Python</span></div>
+      <div class="meta-item"><span class="meta-label">Model</span><span class="meta-value">Regresión Logística (Logit)</span></div>
+      <div class="meta-item"><span class="meta-label">AUC-ROC</span><span class="meta-value">0.723</span></div>
+      <div class="meta-item"><span class="meta-label">Dataset</span><span class="meta-value">1,500 registros</span></div>
+    </div>
+  </div>
+</section>
+
+
+
+<section class="proj-section-alt project-summary">
+  <div class="container">
+    <div class="section-label">Executive summary</div>
+    <h2 class="section-title">What it <em>solves</em></h2>
+    <div class="features reveal">
+      <div class="feature">
+        <div class="feature-icon">01</div>
+        <div class="feature-title">Problem</div>
+        <div class="feature-desc">In insurance, detecting fraud late leads to direct losses. But a low-interpretability model can be difficult for risk teams or operations areas to adopt.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">02</div>
+        <div class="feature-title">Solution</div>
+        <div class="feature-desc">I developed a logit model with performance metrics, odds ratios, marginal effects and a 0–1000 risk scorecard to translate prediction into understandable criteria.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">03</div>
+        <div class="feature-title">Impact</div>
+        <div class="feature-desc">The solution helps prioritize suspicious cases, understand risk drivers and communicate technical results in business-friendly language.</div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="proj-section">
+  <div class="container">
+    <div class="section-label">Introduction</div>
+    <h2 class="section-title">The <em>problem</em></h2>
+    <p class="prose">Insurance fraud is one of the main sources of losses for insurers, estimated at 10–15% of total claims. Detecting it on time requires models that not only predict whether a claim is fraudulent, but also explain <strong>which variables drive that risk and by how much</strong>.</p>
+    <p class="prose">This project implements a logit model focused on <strong>economic interpretation</strong>: beyond accuracy, it calculates marginal effects to quantify each variable’s impact on fraud probability.</p>
+    <div class="callout reveal">
+      <div class="callout-title">Why Logit instead of Random Forest?</div>
+      <p>In regulated environments such as insurance and banking, models must be explainable. A Random Forest may offer higher accuracy, but it cannot clearly answer: “why was this claim flagged as fraud?” Logit allows each decision to be justified with interpretable coefficients, supporting regulatory standards.</p>
+    </div>
+    <div class="metrics-row reveal">
+      <div class="metric-card"><div class="metric-val">1,500</div><div class="metric-label">Records analyzed</div></div>
+      <div class="metric-card"><div class="metric-val">11.8%</div><div class="metric-label">Fraud rate</div></div>
+      <div class="metric-card"><div class="metric-val">0.723</div><div class="metric-label">AUC-ROC</div></div>
+      <div class="metric-card"><div class="metric-val">6</div><div class="metric-label">Predictor variables</div></div>
+    </div>
+    <div class="nb-strip reveal">
+  <span class="nb-label">Project resource</span>
+  <div class="nb-links">
+    <a href="../../notebooks/scoring/Fraud_data.csv" target="_blank" class="nb-btn ds-btn">📥 Download dataset</a>
+  </div>
+</div>
+  </div>
+</section>
+
+<section class="proj-section-alt">
+  <div class="container">
+    <div class="section-label">Analysis notebook</div>
+    <h2 class="section-title">Python <em>implementation</em></h2>
+    <p class="nb-explain">The notebook shows the model’s technical development: variable exploration, training, evaluation and interpretation of the risk score. The goal is to keep the process visible without duplicating content already explained in the project.</p>
+    <div class="nb-embed reveal"><iframe src="../../notebooks/scoring/index.html" class="nb-frame" loading="lazy" title="Fraud notebook"></iframe></div>
+  </div>
+</section>
+
+<section class="proj-section-alt">
+  <div class="container">
+    <div class="section-label">Initial hypotheses</div>
+    <h2 class="section-title">Working <em>assumptions</em></h2>
+    <div class="callout reveal">
+      <div class="callout-title">H1 — Previous delinquency history is the strongest predictor</div>
+      <p>The previous delinquency variable is expected to have the highest odds ratio, since past behavior is the best predictor of future behavior in risk contexts.</p>
+    </div>
+    <div class="callout reveal">
+      <div class="callout-title">H2 — Debt-to-income ratio has a greater actionable impact than absolute income</div>
+      <p>Absolute income matters less than the debt-to-income ratio. A high-income but highly indebted customer is riskier than a moderate-income customer with low debt.</p>
+    </div>
+    <div class="callout reveal">
+      <div class="callout-title">H3 — Customer tenure is a protective factor</div>
+      <p>Customers with longer tenure understand product conditions better and have less incentive to commit fraud due to accumulated reputation, which should result in a negative coefficient.</p>
+    </div>
+  </div>
+</section>
+
+<section class="proj-section">
+  <div class="container">
+    <div class="section-label">Exploratory analysis</div>
+    <h2 class="section-title">Fraudulent customer <em>profile</em></h2>
+    <div class="img-block reveal">
+      <img src="../../assets/img/scoring_01.png" alt="EDA variable distribution">
+      <p class="img-caption">Distribution of key variables by fraud status — strongest differences in debt-to-income ratio and previous delinquency</p>
+    </div>
+    <div class="img-block reveal">
+      <img src="../../assets/img/scoring_02.png" alt="Correlation map">
+      <p class="img-caption">Correlation between variables — previous delinquency and debt-to-income show the strongest correlation with the target</p>
+    </div>
+  </div>
+</section>
+
+<section class="proj-section-alt">
+  <div class="container">
+    <div class="section-label">Model & metrics</div>
+    <h2 class="section-title">Model <em>performance</em></h2>
+    <div class="img-block reveal">
+      <img src="../../assets/img/index_03.png" alt="ROC curve and confusion matrix">
+      <p class="img-caption">ROC curve (AUC=0.723) and confusion matrix — good discriminatory power for an interpretable model</p>
+    </div>
+  </div>
+</section>
+
+<section class="proj-section">
+  <div class="container">
+    <div class="section-label">Economic interpretation</div>
+    <h2 class="section-title">Coefficients <em>& marginal effects</em></h2>
+    <div class="img-block reveal">
+      <img src="../../assets/img/scoring_03.png" alt="Coefficients and marginal effects">
+      <p class="img-caption">Standardized coefficients (left) and marginal effects in percentage points on P(fraud) (right)</p>
+    </div>
+    <table class="data-table reveal">
+      <thead><tr><th>Variable</th><th>Coefficient</th><th>Odds Ratio</th><th>Marginal effect</th><th>Interpretation</th></tr></thead>
+      <tbody>
+        <tr><td>Previous delinquency</td><td class="num neg">+2.01</td><td class="num">7.46x</td><td class="num neg">+4.8 pp</td><td>Previous delinquency multiplies the odds by 7.5 — confirming H1</td></tr>
+        <tr><td>Debt-to-income ratio</td><td class="num neg">+1.74</td><td class="num">5.70x</td><td class="num neg">+4.1 pp</td><td>For every +10pp in the ratio, P(fraud) increases by ~4 pp — confirming H2</td></tr>
+        <tr><td>Tenure</td><td class="num pos">−0.31</td><td class="num">0.73x</td><td class="num pos">−0.7 pp</td><td>Each additional year reduces risk — confirming H3</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="proj-section-alt">
+  <div class="container">
+    <div class="section-label">Scorecard</div>
+    <h2 class="section-title">Risk score <em>0–1000</em></h2>
+    <div class="img-block reveal">
+      <img src="../../assets/img/scoring_04.png" alt="Score distribution and rate by band">
+      <p class="img-caption">Score distribution by status (left) and fraud rate by risk band (right) — actionable segmentation for risk teams</p>
+    </div>
+  </div>
+</section>
+
+<section class="proj-section">
+  <div class="container">
+    <div class="section-label">Conclusion</div>
+    <h2 class="section-title">Results <em>& findings</em></h2>
+    <div class="callout callout-good reveal">
+      <div class="callout-title">H1 — Confirmed: previous delinquency is the strongest predictor (OR = 7.46x)</div>
+      <p>Default history multiplies fraud probability by 7.46. It is the highest-impact factor and the most relevant one for filtering applications in an initial evaluation stage.</p>
+    </div>
+    <div class="callout callout-good reveal">
+      <div class="callout-title">H2 — Confirmed: debt-to-income ratio exceeds absolute income in marginal impact</div>
+      <p>The marginal effect of the ratio (4.1 pp) is greater than income (-0.7 pp in standardized scale). It confirms that debt proportion is more informative than income level for predicting risk.</p>
+    </div>
+    <div class="callout callout-good reveal">
+      <div class="callout-title">H3 — Confirmed: tenure as a protective factor (OR = 0.73x)</div>
+      <p>Each additional year of tenure reduces fraud odds by 27%. Clients with a longer history in the institution systematically show lower risk.</p>
+    </div>
+    <div class="tags">
+      <span class="tag">Python</span><span class="tag">Logistic regression</span><span class="tag">Marginal effects</span>
+      <span class="tag">Odds Ratio</span><span class="tag">AUC-ROC</span><span class="tag">Scorecard</span>
+    </div>
+  </div>
+</section>
+
+<div class="proj-footer-nav">
+  <a href="inflacion.html" class="pfn-link">← Inflation Forecasting</a>
+  <a href="../index.html" class="pfn-link">All projects</a>
+  <a href="autoguia.html" class="pfn-link">Autoguía →</a>
+</div><footer><p>© 2026 Ignacio Joaquín Castro · Posadas, Argentina</p></footer>
+<div class="lb" id="lb" onclick="this.classList.remove('open')">
+  <span class="lb-x">×</span><img id="lb-img" src="" alt="">
+</div>
+<script>
+document.querySelectorAll('.img-block img,.img-grid-2 img').forEach(img=>{
+  img.addEventListener('click',e=>{e.stopPropagation();document.getElementById('lb-img').src=img.src;document.getElementById('lb').classList.add('open')});
+});
+const obs=new IntersectionObserver(entries=>entries.forEach((e,i)=>{
+  if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),55*(i%5));obs.unobserve(e.target)}
+}),{threshold:.07});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+</script></body></html>

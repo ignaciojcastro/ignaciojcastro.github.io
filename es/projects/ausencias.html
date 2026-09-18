@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Dashboard de Ausentismo Docente</title><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;1,300&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#111111;--ink2:#262626;--muted:#6b7280;--paper:#ffffff;--paper2:#f7f7f8;--accent:#111111;--accent2:#7a7a7a;--border:#e5e7eb;--white:#ffffff;--code-bg:#111827}
+html{scroll-behavior:smooth}
+body{font-family:"DM Sans",sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 2.2rem;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(17,17,17,.08);box-shadow:0 8px 24px rgba(17,17,17,.04)}
+.nav-logo{font-family:"Fraunces",serif;font-size:1.05rem;font-weight:300;color:var(--ink);text-decoration:none}
+.nav-back{font-size:.78rem;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:6px;transition:color .2s;letter-spacing:.04em}
+.nav-back:hover{color:#111}
+.container{max-width:960px;margin:0 auto;padding:0 2rem}
+/* HERO */
+.proj-hero{padding:9rem 2rem 5rem;background:linear-gradient(180deg,#111111 0%, #171717 100%);position:relative;overflow:hidden}
+.proj-hero::before{content:"";position:absolute;top:-100px;right:-100px;width:450px;height:450px;border-radius:50%;background:rgba(255,255,255,.04);pointer-events:none}
+.proj-hero::after{content:"";position:absolute;bottom:-60px;left:5%;width:250px;height:250px;border-radius:50%;background:rgba(255,255,255,.03);pointer-events:none}
+.proj-tag{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.72);margin-bottom:1rem;display:block;opacity:0;animation:fadeUp .7s ease .1s forwards;font-weight:700}
+.proj-title{font-family:"Fraunces",serif;font-size:clamp(2.4rem,5vw,4rem);font-weight:300;color:var(--white);line-height:1.1;margin-bottom:.9rem;opacity:0;animation:fadeUp .7s ease .22s forwards}
+.proj-title em{font-style:italic;color:rgba(255,255,255,.72)}
+.proj-subtitle{font-size:.95rem;color:rgba(255,255,255,.66);max-width:660px;line-height:1.9;margin-bottom:2rem;opacity:0;animation:fadeUp .7s ease .36s forwards}
+.proj-meta{display:flex;gap:2.5rem;flex-wrap:wrap;opacity:0;animation:fadeUp .7s ease .5s forwards;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.10)}
+.meta-item{display:flex;flex-direction:column;gap:3px}
+.meta-label{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.28)}
+.meta-value{font-size:.85rem;color:rgba(255,255,255,.82);font-weight:600}
+/* SECTIONS */
+.proj-section{padding:4.5rem 2rem}
+.proj-section-alt{padding:4.5rem 2rem;background:var(--paper2)}
+
+.section-label{font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;color:#111;margin-bottom:.7rem}
+.section-title{font-family:"Fraunces",serif;font-size:clamp(1.6rem,3vw,2.2rem);font-weight:300;color:var(--ink);margin-bottom:1.2rem;line-height:1.2}
+
+.section-title em,.section-title-light em{font-style:italic;color:#7a7a7a}
+.prose{font-size:.91rem;color:var(--muted);line-height:1.85;margin-bottom:.9rem}
+
+/* CALLOUTS */
+
+/* CODE */
+
+/* IMAGES */
+.img-block{margin:2rem 0}
+.img-block img{width:100%;border-radius:20px;border:1px solid rgba(17,17,17,.08);cursor:zoom-in;transition:box-shadow .2s;display:block;background:#fff}
+.img-block img:hover{box-shadow:0 8px 32px rgba(0,0,0,.12)}
+.img-caption{font-size:.75rem;color:var(--muted);text-align:center;margin-top:.6rem;letter-spacing:.02em}
+
+/* METRICS ROW */
+.metrics-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin:2rem 0}
+.metric-card{background:#fff;border:1px solid rgba(17,17,17,.08);padding:1.35rem;border-radius:18px;text-align:center;box-shadow:0 10px 24px rgba(17,17,17,.04)}
+.metric-card.dark{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.10)}
+.metric-val{font-family:"Fraunces",serif;font-size:1.9rem;font-weight:300;color:#111;line-height:1}
+.metric-val.light{color:#d1d5db}
+.metric-label{font-size:.68rem;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-top:.3rem}
+.metric-label.light{color:rgba(255,255,255,.4)}
+/* TABLE */
+
+/* TAGS */
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:1.2rem 0}
+.tag{font-size:.68rem;padding:6px 11px;background:var(--paper);border:1px solid rgba(52,64,84,.08);color:var(--ink2);border-radius:999px;letter-spacing:.03em}
+
+/* FEATURES */
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin:1.5rem 0}
+.feature{background:#fff;border:1px solid rgba(17,17,17,.08);padding:1.35rem;border-radius:18px;box-shadow:0 10px 24px rgba(17,17,17,.04)}
+.feature-icon{font-size:1.3rem;margin-bottom:.5rem}
+.feature-title{font-size:.86rem;font-weight:600;color:var(--ink);margin-bottom:.3rem}
+.feature-desc{font-size:.8rem;color:var(--muted);line-height:1.6}
+/* NAV FOOTER */
+.proj-footer-nav{padding:2.8rem 2rem;background:var(--ink);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.pfn-link{color:rgba(255,255,255,.45);text-decoration:none;font-size:.82rem;letter-spacing:.05em;transition:color .2s;display:flex;align-items:center;gap:5px}
+.pfn-link:hover{color:var(--accent2)}
+footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.04);padding:1.8rem 2rem;text-align:center}
+footer p{font-size:.72rem;color:rgba(255,255,255,.2);letter-spacing:.05em}
+/* LIGHTBOX */
+.lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:999;align-items:center;justify-content:center;cursor:zoom-out}
+.lb.open{display:flex}.lb img{max-width:94vw;max-height:92vh;object-fit:contain;border-radius:4px}
+.lb-x{position:absolute;top:1.2rem;right:1.8rem;color:rgba(255,255,255,.55);font-size:2rem;cursor:pointer;line-height:1}
+/* ANIM */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+.project-summary .feature-icon{
+  font-family:"DM Mono",monospace;
+  font-size:.72rem;
+  letter-spacing:.12em;
+  color:var(--accent);
+  background:rgba(178,106,69,.08);
+  border:1px solid rgba(178,106,69,.14);
+  width:34px;
+  height:34px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:999px;
+  margin-bottom:.8rem;
+}
+.project-summary .features{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:820px){.project-summary .features{grid-template-columns:1fr}}
+
+@media(max-width:720px){.img-grid-2{grid-template-columns:1fr}.proj-meta{gap:1.2rem}.container{padding:0 1.2rem}nav{padding:.8rem 1rem}}
+
+</style></head><body><nav><a href="../index.html" class="nav-logo">IC</a><a href="../index.html" class="nav-back">← Volver al portfolio</a></nav>
+<section class="proj-hero">
+  <div class="container">
+    <span class="proj-tag">Proyecto 07 · Looker Studio · Google Sheets · Gestión educativa</span>
+    <h1 class="proj-title">Dashboard de<br><em>Ausentismo</em> Docente</h1>
+    <p class="proj-subtitle">Dashboard de seguimiento de ausentismo docente, pensado para transformar planillas dispersas en indicadores visuales que faciliten el control, la detección de patrones y la gestión institucional.</p>
+    <div class="proj-meta">
+      <div class="meta-item"><span class="meta-label">Herramienta</span><span class="meta-value">Looker Studio · Google Sheets</span></div>
+      <div class="meta-item"><span class="meta-label">Docentes</span><span class="meta-value">115 analizados</span></div>
+      <div class="meta-item"><span class="meta-label">Período</span><span class="meta-value">Ene 2023 — Ago 2024</span></div>
+      <div class="meta-item"><span class="meta-label">Audiencia</span><span class="meta-value">Directores y supervisores</span></div>
+    </div>
+  </div>
+</section>
+
+
+
+<section class="proj-section-alt project-summary">
+  <div class="container">
+    <div class="section-label">Resumen ejecutivo</div>
+    <h2 class="section-title">Qué <em>resuelve</em></h2>
+    <div class="features reveal">
+      <div class="feature">
+        <div class="feature-icon">01</div>
+        <div class="feature-title">Problema</div>
+        <div class="feature-desc">La información sobre ausencias suele estar distribuida en registros administrativos, lo que dificulta detectar recurrencias, motivos principales y casos que requieren seguimiento.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">02</div>
+        <div class="feature-title">Solución</div>
+        <div class="feature-desc">Integré datos en Google Sheets y Looker Studio para construir un tablero con filtros por período, docente, motivo y evolución temporal.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">03</div>
+        <div class="feature-title">Impacto</div>
+        <div class="feature-desc">El reporte permite que directores y supervisores visualicen patrones rápidamente, prioricen intervenciones y gestionen el ausentismo con más información.</div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="proj-section">
+  <div class="container">
+    <div class="section-label">Contexto</div>
+    <h2 class="section-title">El <em>problema</em></h2>
+    <p class="prose">Las instituciones educativas necesitaban monitorear el ausentismo docente de forma eficiente, identificar patrones recurrentes y detectar alertas tempranas antes de que impacten en el funcionamiento escolar. Los datos existían en planillas dispersas sin análisis visual.</p>
+    <div class="metrics-row reveal">
+      <div class="metric-card"><div class="metric-val">115</div><div class="metric-label">Docentes analizados</div></div>
+      <div class="metric-card"><div class="metric-val">30</div><div class="metric-label">Motivos clasificados</div></div>
+      <div class="metric-card"><div class="metric-val">19</div><div class="metric-label">Meses de cobertura</div></div>
+      <div class="metric-card"><div class="metric-val">267</div><div class="metric-label">Ausencias por enfermedad</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="proj-section-alt">
+  <div class="container">
+    <div class="section-label">Dashboard</div>
+    <h2 class="section-title">Vista del <em>tablero</em></h2>
+    <div class="img-block reveal">
+      <img src="../../assets/img/ausencias_01.png" alt="Dashboard de ausencias completo">
+      <p class="img-caption">Dashboard completo — período 1 ene 2023 al 6 ago 2024. Top docentes por ausencias, clasificación por motivo y evolución temporal</p>
+    </div>
+  </div>
+</section>
+
+<section class="proj-section">
+  <div class="container">
+    <div class="section-label">Funcionalidades</div>
+    <h2 class="section-title">Qué puede <em>hacer</em></h2>
+    <div class="features reveal">
+      <div class="feature"><div class="feature-icon">📋</div><div class="feature-title">Ranking de docentes</div><div class="feature-desc">Top 100 docentes por total de ausencias, filtrable por período.</div></div>
+      <div class="feature"><div class="feature-icon">📂</div><div class="feature-title">Clasificación por motivo</div><div class="feature-desc">30 motivos codificados: enfermedad, razones particulares, familiar enfermo, paro, estudio.</div></div>
+      <div class="feature"><div class="feature-icon">📈</div><div class="feature-title">Evolución temporal</div><div class="feature-desc">Gráfico de línea con variación diaria a lo largo de todo el período analizado.</div></div>
+      <div class="feature"><div class="feature-icon">🔍</div><div class="feature-title">Drill-down individual</div><div class="feature-desc">Click sobre un docente filtra todo el dashboard para mostrar únicamente sus datos.</div></div>
+    </div>
+    <div class="tags"><span class="tag">Looker Studio</span><span class="tag">Google Sheets</span><span class="tag">KPIs</span><span class="tag">Drill-down</span><span class="tag">Filtros interactivos</span></div>
+  </div>
+</section>
+
+<div class="proj-footer-nav"><a href="inventario.html" class="pfn-link">← Inventory Management</a><a href="../index.html" class="pfn-link">Todos los proyectos</a><a href="tecnodron.html" class="pfn-link">TecnoDron Website →</a></div><footer><p>© 2026 Ignacio Joaquín Castro · Posadas, Argentina</p></footer>
+<div class="lb" id="lb" onclick="this.classList.remove('open')"><span class="lb-x">×</span><img id="lb-img" src="" alt=""></div><script>
+document.querySelectorAll('.img-block img,.img-grid-2 img').forEach(img=>{img.addEventListener('click',e=>{e.stopPropagation();document.getElementById('lb-img').src=img.src;document.getElementById('lb').classList.add('open')})});const obs=new IntersectionObserver(entries=>entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),55*(i%5));obs.unobserve(e.target)}}),{threshold:.07});document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+</script></body></html>

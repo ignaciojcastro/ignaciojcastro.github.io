@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Sistema de Gestión de Inventario</title><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;1,300&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#111111;--ink2:#262626;--muted:#6b7280;--paper:#ffffff;--paper2:#f7f7f8;--accent:#111111;--accent2:#7a7a7a;--border:#e5e7eb;--white:#ffffff;--code-bg:#111827}
+html{scroll-behavior:smooth}
+body{font-family:"DM Sans",sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 2.2rem;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(17,17,17,.08);box-shadow:0 8px 24px rgba(17,17,17,.04)}
+.nav-logo{font-family:"Fraunces",serif;font-size:1.05rem;font-weight:300;color:var(--ink);text-decoration:none}
+.nav-back{font-size:.78rem;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:6px;transition:color .2s;letter-spacing:.04em}
+.nav-back:hover{color:#111}
+.container{max-width:960px;margin:0 auto;padding:0 2rem}
+/* HERO */
+.proj-hero{padding:9rem 2rem 5rem;background:linear-gradient(180deg,#111111 0%, #171717 100%);position:relative;overflow:hidden}
+.proj-hero::before{content:"";position:absolute;top:-100px;right:-100px;width:450px;height:450px;border-radius:50%;background:rgba(255,255,255,.04);pointer-events:none}
+.proj-hero::after{content:"";position:absolute;bottom:-60px;left:5%;width:250px;height:250px;border-radius:50%;background:rgba(255,255,255,.03);pointer-events:none}
+.proj-tag{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.72);margin-bottom:1rem;display:block;opacity:0;animation:fadeUp .7s ease .1s forwards;font-weight:700}
+.proj-title{font-family:"Fraunces",serif;font-size:clamp(2.4rem,5vw,4rem);font-weight:300;color:var(--white);line-height:1.1;margin-bottom:.9rem;opacity:0;animation:fadeUp .7s ease .22s forwards}
+.proj-title em{font-style:italic;color:rgba(255,255,255,.72)}
+.proj-subtitle{font-size:.95rem;color:rgba(255,255,255,.66);max-width:660px;line-height:1.9;margin-bottom:2rem;opacity:0;animation:fadeUp .7s ease .36s forwards}
+.proj-meta{display:flex;gap:2.5rem;flex-wrap:wrap;opacity:0;animation:fadeUp .7s ease .5s forwards;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.10)}
+.meta-item{display:flex;flex-direction:column;gap:3px}
+.meta-label{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.28)}
+.meta-value{font-size:.85rem;color:rgba(255,255,255,.82);font-weight:600}
+/* SECTIONS */
+.proj-section{padding:4.5rem 2rem}
+.proj-section-alt{padding:4.5rem 2rem;background:var(--paper2)}
+
+.section-label{font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;color:#111;margin-bottom:.7rem}
+.section-title{font-family:"Fraunces",serif;font-size:clamp(1.6rem,3vw,2.2rem);font-weight:300;color:var(--ink);margin-bottom:1.2rem;line-height:1.2}
+
+.section-title em,.section-title-light em{font-style:italic;color:#7a7a7a}
+.prose{font-size:.91rem;color:var(--muted);line-height:1.85;margin-bottom:.9rem}
+
+/* CALLOUTS */
+
+/* CODE */
+
+/* IMAGES */
+.img-block{margin:2rem 0}
+.img-block img{width:100%;border-radius:20px;border:1px solid rgba(17,17,17,.08);cursor:zoom-in;transition:box-shadow .2s;display:block;background:#fff}
+.img-block img:hover{box-shadow:0 8px 32px rgba(0,0,0,.12)}
+.img-caption{font-size:.75rem;color:var(--muted);text-align:center;margin-top:.6rem;letter-spacing:.02em}
+.img-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:2rem 0}
+.img-grid-2 img{width:100%;border-radius:16px;border:1px solid var(--border);cursor:zoom-in;transition:box-shadow .2s;display:block;background:#fff}
+.img-grid-2 img:hover{box-shadow:0 8px 32px rgba(0,0,0,.12)}
+/* METRICS ROW */
+.metrics-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin:2rem 0}
+.metric-card{background:#fff;border:1px solid rgba(17,17,17,.08);padding:1.35rem;border-radius:18px;text-align:center;box-shadow:0 10px 24px rgba(17,17,17,.04)}
+.metric-card.dark{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.10)}
+.metric-val{font-family:"Fraunces",serif;font-size:1.9rem;font-weight:300;color:#111;line-height:1}
+.metric-val.light{color:#d1d5db}
+.metric-label{font-size:.68rem;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-top:.3rem}
+.metric-label.light{color:rgba(255,255,255,.4)}
+/* TABLE */
+
+/* TAGS */
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:1.2rem 0}
+.tag{font-size:.68rem;padding:6px 11px;background:var(--paper);border:1px solid rgba(52,64,84,.08);color:var(--ink2);border-radius:999px;letter-spacing:.03em}
+
+/* FEATURES */
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin:1.5rem 0}
+.feature{background:#fff;border:1px solid rgba(17,17,17,.08);padding:1.35rem;border-radius:18px;box-shadow:0 10px 24px rgba(17,17,17,.04)}
+.feature-icon{font-size:1.3rem;margin-bottom:.5rem}
+.feature-title{font-size:.86rem;font-weight:600;color:var(--ink);margin-bottom:.3rem}
+.feature-desc{font-size:.8rem;color:var(--muted);line-height:1.6}
+/* NAV FOOTER */
+.proj-footer-nav{padding:2.8rem 2rem;background:var(--ink);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.pfn-link{color:rgba(255,255,255,.45);text-decoration:none;font-size:.82rem;letter-spacing:.05em;transition:color .2s;display:flex;align-items:center;gap:5px}
+.pfn-link:hover{color:var(--accent2)}
+footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.04);padding:1.8rem 2rem;text-align:center}
+footer p{font-size:.72rem;color:rgba(255,255,255,.2);letter-spacing:.05em}
+/* LIGHTBOX */
+.lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:999;align-items:center;justify-content:center;cursor:zoom-out}
+.lb.open{display:flex}.lb img{max-width:94vw;max-height:92vh;object-fit:contain;border-radius:4px}
+.lb-x{position:absolute;top:1.2rem;right:1.8rem;color:rgba(255,255,255,.55);font-size:2rem;cursor:pointer;line-height:1}
+/* ANIM */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+.project-summary .feature-icon{
+  font-family:"DM Mono",monospace;
+  font-size:.72rem;
+  letter-spacing:.12em;
+  color:var(--accent);
+  background:rgba(178,106,69,.08);
+  border:1px solid rgba(178,106,69,.14);
+  width:34px;
+  height:34px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:999px;
+  margin-bottom:.8rem;
+}
+.project-summary .features{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:820px){.project-summary .features{grid-template-columns:1fr}}
+
+@media(max-width:720px){.img-grid-2{grid-template-columns:1fr}.proj-meta{gap:1.2rem}.container{padding:0 1.2rem}nav{padding:.8rem 1rem}}
+
+</style></head><body><nav><a href="../index.html" class="nav-logo">IC</a><a href="../index.html" class="nav-back">← Volver al portfolio</a></nav>
+<section class="proj-hero">
+  <div class="container">
+    <span class="proj-tag">Proyecto 06 · Excel · VBA · Operaciones</span>
+    <h1 class="proj-title">Sistema de Gestión<br>de <em>Inventario</em></h1>
+    <p class="proj-subtitle">Sistema de gestión de stock desarrollado para un entorno comercial real. Automatiza registros, ordena movimientos y permite controlar inventario, estado de productos y alertas operativas.</p>
+    <div class="proj-meta">
+      <div class="meta-item"><span class="meta-label">Herramienta</span><span class="meta-value">Excel Avanzado · VBA</span></div>
+      <div class="meta-item"><span class="meta-label">Productos</span><span class="meta-value">40+ SKUs</span></div>
+      <div class="meta-item"><span class="meta-label">Estado</span><span class="meta-value">En producción</span></div>
+      <div class="meta-item"><span class="meta-label">Tipo</span><span class="meta-value">Automatización operacional</span></div>
+    </div>
+  </div>
+</section>
+
+
+
+<section class="proj-section-alt project-summary">
+  <div class="container">
+    <div class="section-label">Resumen ejecutivo</div>
+    <h2 class="section-title">Qué <em>resuelve</em></h2>
+    <div class="features reveal">
+      <div class="feature">
+        <div class="feature-icon">01</div>
+        <div class="feature-title">Problema</div>
+        <div class="feature-desc">El control manual de inventario genera errores, pérdida de trazabilidad y dificultad para saber qué productos están disponibles, reservados o en estado crítico.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">02</div>
+        <div class="feature-title">Solución</div>
+        <div class="feature-desc">Desarrollé un sistema en Excel avanzado con formularios, automatizaciones y estructura de movimientos para registrar entradas, salidas y estados de stock.</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">03</div>
+        <div class="feature-title">Impacto</div>
+        <div class="feature-desc">La herramienta mejora el control operativo diario, reduce dependencia de registros informales y permite tomar decisiones rápidas sobre reposición y disponibilidad.</div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="proj-section">
+  <div class="container">
+    <div class="section-label">Contexto</div>
+    <h2 class="section-title">El <em>sistema</em></h2>
+    <p class="prose">El local comercial necesitaba una solución práctica para controlar el inventario de colchones, sofás y accesorios en tiempo real. El sistema reemplazó el control manual permitiendo registrar movimientos, detectar stock crítico y mantener un historial completo de operaciones.</p>
+    <div class="metrics-row reveal">
+      <div class="metric-card"><div class="metric-val">40+</div><div class="metric-label">SKUs gestionados</div></div>
+      <div class="metric-card"><div class="metric-val">3</div><div class="metric-label">Categorías (COL/SOF/ACC)</div></div>
+      <div class="metric-card"><div class="metric-val">3</div><div class="metric-label">Estados de stock</div></div>
+      <div class="metric-card"><div class="metric-val">Real</div><div class="metric-label">En producción</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="proj-section-alt">
+  <div class="container">
+    <div class="section-label">Capturas del sistema</div>
+    <h2 class="section-title">Vistas del <em>sistema</em></h2>
+    <div class="img-block reveal">
+      <img src="../../assets/img/inventario_01.png" alt="Tabla de inventario con estados">
+      <p class="img-caption">Vista principal del inventario — listado de productos con categoría, stock y estado visual para control rápido.</p>
+    </div>
+    <div class="img-grid-2 reveal">
+      <div><img src="../../assets/img/inventario_03.png" alt="Formulario de entradas"><p class="img-caption">Registro de entradas con comprobante, fecha, producto, descripción y cantidad.</p></div>
+      <div><img src="../../assets/img/inventario_02.png" alt="Formulario de salidas"><p class="img-caption">Registro de salidas con trazabilidad por comprobante y actualización del stock.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="proj-section">
+  <div class="container">
+    <div class="section-label">Funcionalidades</div>
+    <h2 class="section-title">Qué hace el <em>sistema</em></h2>
+    <div class="features reveal">
+      <div class="feature"><div class="feature-icon">📦</div><div class="feature-title">Control de stock en tiempo real</div><div class="feature-desc">Inventario actualizado automáticamente con cada movimiento registrado.</div></div>
+      <div class="feature"><div class="feature-icon">➕</div><div class="feature-title">Registro de entradas</div><div class="feature-desc">Formulario con comprobante, fecha, producto y cantidad. Actualización automática del stock.</div></div>
+      <div class="feature"><div class="feature-icon">➖</div><div class="feature-title">Registro de salidas</div><div class="feature-desc">Mismo flujo para salidas con historial completo de movimientos.</div></div>
+      <div class="feature"><div class="feature-icon">🚦</div><div class="feature-title">Estados visuales</div><div class="feature-desc">Disponible / Stock Bajo / Sin Stock detectables de un vistazo con indicadores de color.</div></div>
+    </div>
+    <div class="tags"><span class="tag">Excel Avanzado</span><span class="tag">Control de stock</span><span class="tag">Automatización</span><span class="tag">En producción</span></div>
+  </div>
+</section>
+
+<div class="proj-footer-nav"><a href="vuelos.html" class="pfn-link">← Commercial Flights Analytics</a><a href="../index.html" class="pfn-link">Todos los proyectos</a><a href="ausencias.html" class="pfn-link">Attendance Reporting Dashboard →</a></div><footer><p>© 2026 Ignacio Joaquín Castro · Posadas, Argentina</p></footer>
+<div class="lb" id="lb" onclick="this.classList.remove('open')"><span class="lb-x">×</span><img id="lb-img" src="" alt=""></div><script>
+document.querySelectorAll('.img-block img,.img-grid-2 img').forEach(img=>{img.addEventListener('click',e=>{e.stopPropagation();document.getElementById('lb-img').src=img.src;document.getElementById('lb').classList.add('open')})});const obs=new IntersectionObserver(entries=>entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),55*(i%5));obs.unobserve(e.target)}}),{threshold:.07});document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+</script></body></html>
